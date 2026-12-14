@@ -171,7 +171,7 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
 .mh{display:flex;align-items:center;gap:12px}.mh .av{margin:0;width:44px;height:44px;font-size:15px}
 .mh b{font-size:17px;display:block;line-height:1.2}
 .role{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-top:4px;background:var(--bg);color:var(--mute)}
-.role.own{background:#1E2A38;color:#fff}.role.adm{background:color-mix(in srgb,var(--blue) 15%,var(--card));color:var(--blue)}
+.role.own{background:#1E2A38;color:#fff}.role.gst{background:color-mix(in srgb,#C46A12 14%,var(--card));color:#C46A12}.role.adm{background:color-mix(in srgb,var(--blue) 15%,var(--card));color:var(--blue)}
 .ct2{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .ct2 span{display:flex;gap:8px;align-items:center}.ct2 svg.i{width:16px;height:16px}
 .mact{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -202,8 +202,8 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
     </div>
   </section>
   <section class="view" id="v-equipe" hidden>
-    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button></div></div>
-    <p class="hint">Para incluir alguém, compartilhe este quadro pelo botão <b>Compartilhar</b> do Claude. Ao abrir o link, a pessoa preenche o cadastro e passa a aparecer aqui. Só o dono do quadro pode tornar participantes administradores.</p>
+    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Adicionar participante</button></div></div>
+    <p class="hint">Administradores podem cadastrar participantes direto aqui, para atribuir tarefas e avisar pelo WhatsApp. Para a pessoa também <b>abrir e editar</b> o quadro, compartilhe-o pelo botão <b>Compartilhar</b> do Claude. Quando ela abrir e se cadastrar com o mesmo e-mail, o cadastro e as tarefas dela são unificados. Só o dono pode tornar alguém administrador.</p>
     <div class="team" id="team"></div>
   </section>
 </main>
@@ -282,11 +282,11 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 <div class="ov" id="rov" role="dialog" aria-modal="true" aria-labelledby="rt">
   <form class="dlg" id="rf">
     <h2 id="rt">Cadastro no quadro</h2>
-    <p class="hint" style="margin:0">Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.</p>
+    <p class="hint" style="margin:0" id="rh">Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.</p>
     <label>Nome<input id="rn" required maxlength="80" autocomplete="name"></label>
     <label>E-mail<input id="re" type="email" required maxlength="120" autocomplete="email"></label>
     <label>WhatsApp (com DDD)<input id="rw" type="tel" required maxlength="25" placeholder="(48) 99999-9999" autocomplete="tel"></label>
-    <label class="sw"><input type="checkbox" id="rc" required>Concordo em compartilhar esses contatos com a equipe do projeto.</label>
+    <label class="sw"><input type="checkbox" id="rc" required><span id="rct">Concordo em compartilhar esses contatos com a equipe do projeto.</span></label>
     <div class="acts">
       <button type="button" class="btn ghost" id="rlater">Agora não</button>
       <button type="submit" class="btn pri">Salvar cadastro</button>
@@ -325,6 +325,7 @@ const PRI={alta:'Alta',media:'Média',baixa:'Baixa'};
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cards=[],db=null,editing=null,dragId=null,lastDel=null,toastT=null,canWrite=false;
+let selfM={},guestM={},regMode='self';
 let me=null,isOwn=false,members={},membersReady=false,roles={owner:null,admins:[]},project={},log=[],regAsked=false;
 const isAdmin=()=>isOwn||(me&&(roles.admins||[]).includes(me));
 const who=k=>(k.ownerId&&members[k.ownerId]?.nome)||k.owner||'';
@@ -611,15 +612,17 @@ function renderProject(){
   $('log').innerHTML=log.length?log.map(l=>`<li><span class="av" style="--a:${avc(nm(l.by))};margin:0;width:28px;height:28px;font-size:11px">${esc(ini(nm(l.by)))}</span><div><b>${esc(nm(l.by))}</b> ${esc(l.text)}<small>${esc(ago(l.ts))}</small></div></li>`).join(''):'<li style="color:var(--mute)">Nenhuma atividade ainda.</li>';
 }
 function renderTeam(){
-  const list=Object.entries(members).sort((a,b)=>(b[0]===roles.owner)-(a[0]===roles.owner)||a[1].nome.localeCompare(b[1].nome));
+  const list=Object.entries(members).sort((a,b)=>(b[0]===roles.owner)-(a[0]===roles.owner)||!!a[1].guest-!!b[1].guest||a[1].nome.localeCompare(b[1].nome));
+  $('gadd').hidden=!(canWrite&&isAdmin());
   $('myreg').hidden=!me;$('myreg').textContent=me&&members[me]?'Editar meu cadastro':'Fazer meu cadastro';
   $('team').innerHTML=list.length?list.map(([id,m])=>{
     const own=id===roles.owner,adm=(roles.admins||[]).includes(id),n=waNum(m.wa),tasks=cards.filter(k=>k.ownerId===id&&k.col!=='done').length;
     const em=/^[^\s@<>"']+@[^\s@<>"']+$/.test(m.email||'');
-    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(m.nome)}">${esc(ini(m.nome))}</span><div><b>${esc(m.nome)}${id===me?' (você)':''}</b><span class="role ${own?'own':adm?'adm':''}">${own?'Dono':adm?'Administrador':'Participante'}</span></div></div>
+    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(m.nome)}">${esc(ini(m.nome))}</span><div><b>${esc(m.nome)}${id===me?' (você)':''}</b><span class="role ${own?'own':adm?'adm':m.guest?'gst':''}">${own?'Dono':adm?'Administrador':m.guest?'Cadastrado · sem acesso ao quadro':'Participante'}</span></div></div>
      <div class="ct2"><span>${ic('mail')}${esc(m.email)}</span><span>${ic('phone')}${esc(m.wa)}</span><span>${ic('dot')}${tasks} tarefa${tasks===1?'':'s'} em aberto</span></div>
      <div class="mact">${n?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}${em?`<a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(m.email).replace('%40','@')}">E-mail</a>`:''}
-     ${isOwn&&!own?`<label class="sw"><input type="checkbox" data-adm="${esc(id)}" ${adm?'checked':''}>Administrador</label><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}</div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Ninguém cadastrado ainda.</div>';
+     ${m.guest&&canWrite&&isAdmin()?`<button class="btn ghost sm" data-eg="${esc(id)}">Editar</button><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}
+     ${isOwn&&!own&&!m.guest?`<label class="sw"><input type="checkbox" data-adm="${esc(id)}" ${adm?'checked':''}>Administrador</label><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}</div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Ninguém cadastrado ainda.</div>';
 }
 $('team').addEventListener('change',async e=>{
   const c=e.target.closest('[data-adm]');if(!c||!isOwn)return;
@@ -627,25 +630,55 @@ $('team').addEventListener('change',async e=>{
   try{await db.doc('roles/main').set({owner:me,admins:[...set]});addLog(`${c.checked?'tornou':'retirou'} ${nm(id)} ${c.checked?'administrador':'da administração'}`)}catch(err){c.checked=!c.checked;toast('Só o dono pode mudar administradores.')}
 });
 $('team').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-rm]');if(!b||!isOwn)return;
+  const eg=e.target.closest('[data-eg]');if(eg)return openReg(eg.dataset.eg);
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  if(b.dataset.rm.startsWith('g:')){if(!isAdmin())return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar remoção';return}
+    const name=nm(b.dataset.rm);try{await db.doc('guests/'+b.dataset.rm.slice(2)).delete();addLog(`removeu ${name} da equipe`);toast(`${name} foi removido(a).`)}catch(err){toast('Não foi possível remover.')}return}
+  if(!isOwn)return;
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar remoção';return}
   const id=b.dataset.rm,name=nm(id);
   try{await db.doc('members/'+id).delete();if((roles.admins||[]).includes(id))await db.doc('roles/main').set({owner:me,admins:roles.admins.filter(x=>x!==id)});addLog(`removeu ${name} da equipe`);toast(`${name} saiu da lista. Para cortar o acesso, remova também no Compartilhar do Claude.`)}catch(err){toast('Não foi possível remover.')}
 });
-function openReg(){const m=members[me]||{};$('rn').value=m.nome||'';$('re').value=m.email||'';$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
-$('myreg').addEventListener('click',openReg);
+function openReg(mode){
+  regMode=typeof mode==='string'?mode:'self';
+  const self=regMode==='self',m=self?members[me]||{}:regMode==='new'?{}:members[regMode]||{};
+  $('rt').textContent=self?'Cadastro no quadro':regMode==='new'?'Novo participante':'Editar participante';
+  $('rh').textContent=self?'Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.':'Os dados aparecem para todos os participantes do quadro e são usados para avisos sobre as tarefas.';
+  $('rct').textContent=self?'Concordo em compartilhar esses contatos com a equipe do projeto.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
+  $('rlater').textContent=self?'Agora não':'Cancelar';
+  $('rn').value=m.nome||'';$('re').value=m.email||'';$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
+$('myreg').addEventListener('click',()=>openReg('self'));
+$('gadd').addEventListener('click',()=>openReg('new'));
 $('rlater').addEventListener('click',()=>shut('rov'));
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();if(!db||!me)return;
+  if(regMode!=='self'){
+    if(!isAdmin())return;
+    const g={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),by:me,ts:Date.now()};
+    if(!waNum(g.wa)){$('rw').setCustomValidity('Informe o número com DDD.');$('rw').reportValidity();return}
+    const em=g.email.toLowerCase(),dup=Object.entries(members).find(([id,x])=>id!==regMode&&(x.email||'').toLowerCase()===em);
+    if(dup){$('re').setCustomValidity(`${dup[1].nome} já está cadastrado(a) com este e-mail.`);$('re').reportValidity();return}
+    const isNew=regMode==='new',gid=isNew?uid():regMode.slice(2);
+    try{await db.doc('guests/'+gid).set(g)}catch(err){toast('Não foi possível salvar o participante.');return}
+    shut('rov');addLog(isNew?`cadastrou ${g.nome} na equipe`:`atualizou o cadastro de ${g.nome}`);
+    toast(isNew?`${g.nome} cadastrado(a). Para dar acesso ao quadro, compartilhe pelo botão Compartilhar.`:'Cadastro atualizado');return;
+  }
   const first=!members[me],m={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),ts:Date.now()};
   if(!waNum(m.wa)){$('rw').setCustomValidity('Informe o número com DDD.');$('rw').reportValidity();return}
   try{await db.doc('members/'+me).set(m)}catch(err){toast('Não foi possível salvar o cadastro.');return}
   members={...members,[me]:m};shut('rov');
+  for(const [gid,gm] of Object.entries(guestM)){
+    if((gm.email||'').toLowerCase()!==m.email.toLowerCase())continue;
+    for(const k of cards.filter(k=>k.ownerId==='g:'+gid))save({...k,ownerId:me});
+    db.doc('guests/'+gid).delete().catch(()=>{});
+  }
   if(isOwn&&roles.owner!==me){try{await db.doc('roles/main').set({owner:me,admins:roles.admins||[]})}catch(err){}}
   if(first)addLog('entrou na equipe');
   refreshWrite();render();toast(first?'Cadastro feito. Bem-vindo ao quadro!':'Cadastro atualizado');
 });
 $('rw').addEventListener('input',()=>$('rw').setCustomValidity(''));
+$('re').addEventListener('input',()=>$('re').setCustomValidity(''));
+const mergeM=()=>{members={};for(const [id,g] of Object.entries(guestM))members['g:'+id]={...g,guest:true};Object.assign(members,selfM)};
 const msRow=(m={})=>{const r=document.createElement('div');r.className='row';r.style.gridTemplateColumns='minmax(0,1fr) 150px 44px';r.innerHTML=`<input placeholder="Ex.: Entrega do relatório" maxlength="80" aria-label="Nome do prazo"><input type="date" aria-label="Data"><button type="button" class="tg" aria-label="Remover prazo">✕</button>`;r.children[0].value=m.n||'';r.children[1].value=m.d||'';r.children[2].addEventListener('click',()=>r.remove());return r};
 function openProj(){const p=project;$('pn').value=p.nome||'';$('pc').value=p.cliente||'';$('po').value=p.objetivo||'';$('pi').value=p.inicio||'';$('pe').value=p.fim||'';$('pms').replaceChildren(...(p.marcos||[]).map(msRow));if(!(p.marcos||[]).length)$('pms').append(msRow());$('pov').classList.add('on');$('pn').focus()}
 $('pmadd').addEventListener('click',()=>$('pms').append(msRow()));
@@ -669,10 +702,12 @@ const timer=setTimeout(()=>status('O quadro compartilhado não respondeu. Recarr
     const user=await claude.use('user');
     if(user){try{me=await user.id()}catch(e){}try{isOwn=!!(await user.isOwner())}catch(e){}}
     db.collection('members').onSnapshot(snap=>{
-      members={};for(const d of snap.docs){const m=d.data();if(m&&m.nome)members[d.id]=m}
+      selfM={};for(const d of snap.docs){const m=d.data();if(m&&m.nome)selfM[d.id]=m}
+      mergeM();
       refreshWrite();render();
       if(me&&!members[me]&&!regAsked&&!snap.metadata?.fromCache){regAsked=true;openReg();status('Faça seu cadastro para editar o quadro.')}
     },()=>{});
+    db.collection('guests').onSnapshot(snap=>{guestM={};for(const d of snap.docs){const g=d.data();if(g&&g.nome)guestM[d.id]=g}mergeM();render()},()=>{});
     db.doc('roles/main').onSnapshot(snap=>{roles=snap.exists?{admins:[],...snap.data()}:{owner:null,admins:[]};render()},()=>{});
     db.doc('project/info').onSnapshot(snap=>{project=snap.exists?snap.data():{};render()},()=>{});
     db.collection('log').orderBy('ts','desc').limit(40).onSnapshot(snap=>{log=snap.docs.map(d=>d.data());if(view==='projeto')render()},()=>{});
