@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kanban TXM</title>
-<meta name="claude:search" content="Quadro kanban compartilhado com a identidade visual da TXM: colunas Backlog, Análise, A fazer, Em andamento, Em revisão, Aguardando e Concluído, recolhíveis. A equipe cria cartões com responsável, prazo e prioridade, arrasta entre colunas e busca tarefas. Também mostra as tarefas num cronograma de Gantt e num calendário mensal, uma página do projeto com cliente, objetivo e prazos, e uma página de equipe com cadastro de participantes e avisos por WhatsApp. Tarefas aceitam anexos e links, com imagens de capa nos cartões. Visual claro em azul, magenta e verde-petróleo, tipografia Figtree, parecido com Trello.">
+<meta name="description" content="Quadro kanban compartilhado com a identidade visual da TXM: colunas Backlog, Análise, A fazer, Em andamento, Em revisão, Aguardando e Concluído, recolhíveis. A equipe cria cartões com responsável, prazo e prioridade, arrasta entre colunas e busca tarefas. Também mostra as tarefas num cronograma de Gantt e num calendário mensal, uma página do projeto com cliente, objetivo e prazos, e uma página de equipe com cadastro de participantes e avisos por WhatsApp. Tarefas aceitam anexos e links, com imagens de capa nos cartões. Visual claro em azul, magenta e verde-petróleo, tipografia Figtree, parecido com Trello.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 #status{font-size:13px;color:var(--mute);width:100%;display:flex;align-items:center;gap:8px}
 #status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
 </style>
-<div id="offl" role="alert" hidden>Este quadro está aberto fora do Claude: nada do que for feito aqui é salvo ou compartilhado. Abra pelo link do Claude para usar com a equipe.</div>
+<div id="offl" role="alert" hidden>Configuração pendente: preencha o endereço e a chave do Supabase no arquivo config.js. Veja o passo a passo no README.</div>
 <header>
   <div class="top">
     <div class="brand"><div class="mark">T<b>X</b>M</div><div><h1>Kanban</h1><small id="pname">Quadro da equipe</small></div></div>
@@ -61,6 +61,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
     </nav>
     <div class="tools">
       <label class="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar tarefa ou pessoa" aria-label="Buscar"></label>
+      <button class="btn ghost" id="logout" hidden title="Sair da conta">Sair</button>
       <button class="btn pri" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button>
     </div>
     <div id="status">Carregando quadro…</div>
@@ -204,7 +205,7 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
   </section>
   <section class="view" id="v-equipe" hidden>
     <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Adicionar participante</button></div></div>
-    <p class="hint">Administradores podem cadastrar participantes direto aqui, para atribuir tarefas e avisar pelo WhatsApp. Para a pessoa também <b>abrir e editar</b> o quadro, compartilhe-o pelo botão <b>Compartilhar</b> do Claude. Quando ela abrir e se cadastrar com o mesmo e-mail, o cadastro e as tarefas dela são unificados. Só o dono pode tornar alguém administrador.</p>
+    <p class="hint">Administradores podem cadastrar participantes direto aqui, para atribuir tarefas e avisar pelo WhatsApp. O e-mail cadastrado é a chave de acesso: envie o endereço deste quadro para a pessoa, e ela entra criando uma conta com esse mesmo e-mail. Remover alguém daqui corta o acesso dela. Só o dono pode tornar alguém administrador.</p>
     <div class="team" id="team"></div>
   </section>
 </main>
@@ -265,12 +266,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
       <b class="atl">Anexos</b>
       <div class="alist" id="alist"></div>
       <div class="adrop" id="adrop">
-        <input type="file" id="afile" multiple hidden accept="image/*,application/pdf,.pdf,.txt,.md,.csv,.json,text/plain,text/csv,text/markdown,application/json">
+        <input type="file" id="afile" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.zip">
         <button type="button" class="btn ghost sm" id="apick"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg>Anexar arquivo</button>
-        <span>ou arraste aqui · imagem, PDF, TXT, CSV, MD, JSON · até 32 MB</span>
+        <span>ou arraste aqui · imagens, PDF, Word, Excel, PowerPoint, TXT · até 50 MB</span>
       </div>
       <div class="lrow"><input id="alink" type="url" placeholder="Ou cole um link (Drive, OneDrive, Figma…)" aria-label="Link"><button type="button" class="btn ghost sm" id="aladd">Adicionar link</button></div>
-      <p class="anote" id="anote">Word, Excel e PowerPoint não podem ser enviados aqui: salve em PDF ou cole o link do arquivo.</p>
+      <p class="anote" id="anote">Arquivos de até 50 MB. Para arquivos maiores, cole o link.</p>
     </div>
     <div class="acts">
       <button type="button" class="btn danger" id="del">Excluir</button>
@@ -282,6 +283,27 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 <div class="ov" id="lb" role="dialog" aria-modal="true" aria-label="Imagem"><figure class="lbf"><img id="lbi" alt=""><figcaption><span id="lbc"></span><button type="button" class="btn ghost sm" id="lbx" style="color:#fff;border-color:#ffffff55">Fechar</button></figcaption></figure></div>
 <div id="toast" role="status"><span id="tm"></span><a class="btn wa sm" id="tlink" target="_blank" rel="noopener" hidden></a><button class="btn" id="undo" hidden>Desfazer</button><button class="tg" id="tx" aria-label="Fechar" style="color:#fff">✕</button></div>
 
+<div class="ov" id="auth" role="dialog" aria-modal="true" aria-labelledby="at">
+  <form class="dlg" id="af" novalidate>
+    <div class="brand"><div class="mark">T<b>X</b>M</div><div><h2 id="at" style="margin:0;font-size:24px;font-weight:800">Kanban</h2><small style="color:var(--mute)">Entre para acessar o quadro da equipe</small></div></div>
+    <div id="aform" style="display:flex;flex-direction:column;gap:14px">
+      <label>E-mail<input id="ae" type="email" autocomplete="email" maxlength="120"></label>
+      <label>Senha<input id="ap" type="password" autocomplete="current-password" maxlength="72"></label>
+      <p class="ferr" id="aerr" role="alert"></p>
+      <p class="hint" id="aok" style="margin:0;color:var(--teal);font-weight:600"></p>
+      <div class="acts" style="justify-content:stretch">
+        <button type="submit" class="btn pri" style="flex:1;justify-content:center">Entrar</button>
+        <button type="button" class="btn ghost" id="asign" style="flex:1;justify-content:center">Criar conta</button>
+      </div>
+      <button type="button" class="qa" id="alinkb">Prefiro receber um link de acesso por e-mail</button>
+      <p class="hint" style="margin:0;font-size:13px">Use o e-mail que o administrador cadastrou na equipe.</p>
+    </div>
+    <div id="anoacc" hidden style="display:flex;flex-direction:column;gap:12px">
+      <p class="obj" id="anoaccm"></p>
+      <div class="acts"><button type="button" class="btn ghost" id="aout">Sair e usar outro e-mail</button></div>
+    </div>
+  </form>
+</div>
 <div class="ov" id="rov" role="dialog" aria-modal="true" aria-labelledby="rt">
   <form class="dlg" id="rf" novalidate>
     <h2 id="rt">Cadastro no quadro</h2>
@@ -314,6 +336,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
   </form>
 </div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const COLS=[
@@ -437,7 +461,7 @@ function renderBoard(){
       const late=k.due&&k.due<t&&col.id!=='done';
       const d=k.start&&k.due&&k.start!==k.due?`${esc(fmt(k.start))} – ${esc(fmt(k.due))}`:esc(fmt(k.due||k.start||''));
       const w=who(k),nf=(k.files||[]).length+(k.links||[]).length,foot=d||w||nf,img=(k.files||[]).find(isImg);
-      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="/_blob/${esc(img.id)}" alt="" loading="lazy" draggable="false">`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
+      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="${esc(blob(img.id))}" alt="" loading="lazy" draggable="false">`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
     return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ib">${ic(col.id)}</span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
   }).join('');
 }
@@ -447,14 +471,13 @@ const isImg=f=>/^image\//.test(f.type||'');
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function renderAtt(){
   const rw=canWrite;
-  $('alist').innerHTML=att.map((f,i)=>`<div class="af${f.up?' up':''}">${f.up?`<div class="fi">${ic('clip')}</div><span class="fn">Enviando ${esc(f.name)}…</span>`:isImg(f)?`<img src="/_blob/${esc(f.id)}" alt="${esc(f.name)}" data-lb="${i}"><span class="fn">${esc(f.name)}</span>`:`<div class="fi" style="--c:${/pdf/.test(f.type)?'var(--mag)':'var(--blue)'}">${ic('pdf')}</div><a href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" title="${esc(f.name)}">${esc(f.name)}</a>`}${f.size&&!f.up?`<small>${kb(f.size)}</small>`:''}${rw&&!f.up?`<button type="button" class="rm" data-rf="${i}" aria-label="Remover ${esc(f.name)}">✕</button>`:''}</div>`).join('')
+  $('alist').innerHTML=att.map((f,i)=>`<div class="af${f.up?' up':''}">${f.up?`<div class="fi">${ic('clip')}</div><span class="fn">Enviando ${esc(f.name)}…</span>`:isImg(f)?`<img src="${esc(blob(f.id))}" alt="${esc(f.name)}" data-lb="${i}"><span class="fn">${esc(f.name)}</span>`:`<div class="fi" style="--c:${/pdf/.test(f.type)?'var(--mag)':'var(--blue)'}">${ic('pdf')}</div><a href="${esc(blob(f.id,'#'))}" target="_blank" rel="noopener" title="${esc(f.name)}">${esc(f.name)}</a>`}${f.size&&!f.up?`<small>${kb(f.size)}</small>`:''}${rw&&!f.up?`<button type="button" class="rm" data-rf="${i}" aria-label="Remover ${esc(f.name)}">✕</button>`:''}</div>`).join('')
    +links.map((l,i)=>`<div class="af"><div class="fi" style="--c:var(--teal)">${ic('link')}</div><a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${esc(l.name)}</a>${rw?`<button type="button" class="rm" data-rl="${i}" aria-label="Remover link">✕</button>`:''}</div>`).join('');
 }
 async function uploadFiles(list){
   if(!assets||!canWrite)return;
   for(const f of list){
-    if(f.size>32*1048576){note(`"${f.name}" passa de 32 MB.`);continue}
-    if(/\.(docx?|xlsx?|pptx?|odt|ods|odp|zip|rar)$/i.test(f.name)){note(`"${f.name}": este tipo não pode ser enviado. Salve em PDF ou cole o link.`);continue}
+    if(f.size>50*1048576){note(`"${f.name}" passa de 50 MB.`);continue}
     const tmp={up:true,name:f.name};att.push(tmp);renderAtt();
     try{const r=await assets.upload(f);Object.assign(tmp,{up:false,id:r.id,name:f.name,type:r.contentType||f.type,size:r.sizeBytes||f.size});fresh.push(r.id)}
     catch(e){att=att.filter(x=>x!==tmp);note(e?.code==='unsupported_type'&&e.message?e.message:`Não foi possível enviar "${f.name}".`)}
@@ -479,7 +502,7 @@ $('alink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 $('alist').addEventListener('click',e=>{
   const rf=e.target.closest('[data-rf]');if(rf){const f=att[+rf.dataset.rf];att.splice(+rf.dataset.rf,1);if(fresh.includes(f.id)){fresh=fresh.filter(x=>x!==f.id);assets?.delete(f.id).catch(()=>{})}else dropped.push(f.id);return renderAtt()}
   const rl=e.target.closest('[data-rl]');if(rl){links.splice(+rl.dataset.rl,1);return renderAtt()}
-  const im=e.target.closest('[data-lb]');if(im){const f=att[+im.dataset.lb];$('lbi').src='/_blob/'+f.id;$('lbi').alt=f.name;$('lbc').textContent=f.name;$('lb').classList.add('on')}
+  const im=e.target.closest('[data-lb]');if(im){const f=att[+im.dataset.lb];$('lbi').src=blob(f.id);$('lbi').alt=f.name;$('lbc').textContent=f.name;$('lb').classList.add('on')}
 });
 $('lbx').addEventListener('click',()=>shut('lb'));
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')shut('lb')});
@@ -501,7 +524,7 @@ function open(k,col){
   for(const el of $('f').elements)if(el.id!=='cancel')el.disabled=!canWrite;
   att=[...(k?.files||[])];links=[...(k?.links||[])];fresh=[];dropped=[];
   $('adrop').hidden=!(canWrite&&assets);$('anote').className='anote';
-  $('anote').textContent=canWrite&&!assets?'Anexar arquivos não está disponível para você neste quadro. Você ainda pode adicionar links.':'Word, Excel e PowerPoint não podem ser enviados aqui: salve em PDF ou cole o link do arquivo.';
+  $('anote').textContent=canWrite&&!assets?'Anexar arquivos não está disponível agora. Você ainda pode adicionar links.':'Arquivos de até 50 MB. Para arquivos maiores, cole o link.';
   $('lrowx')?.remove();renderAtt();
   $('ov').classList.add('on');$('ft').focus();
 }
@@ -622,7 +645,7 @@ function renderTeam(){
   $('team').innerHTML=list.length?list.map(([id,m])=>{
     const own=id===roles.owner,adm=(roles.admins||[]).includes(id),n=waNum(m.wa),tasks=cards.filter(k=>k.ownerId===id&&k.col!=='done').length;
     const em=/^[^\s@<>"']+@[^\s@<>"']+$/.test(m.email||'');
-    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(m.nome)}">${esc(ini(m.nome))}</span><div><b>${esc(m.nome)}${id===me?' (você)':''}</b><span class="role ${own?'own':adm?'adm':m.guest?'gst':''}">${own?'Dono':adm?'Administrador':m.guest?'Cadastrado · sem acesso ao quadro':'Participante'}</span></div></div>
+    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(m.nome)}">${esc(ini(m.nome))}</span><div><b>${esc(m.nome)}${id===me?' (você)':''}</b><span class="role ${own?'own':adm?'adm':m.guest?'gst':''}">${own?'Dono':adm?'Administrador':m.guest?'Ainda não entrou no quadro':'Participante'}</span></div></div>
      <div class="ct2"><span>${ic('mail')}${esc(m.email)}</span><span>${ic('phone')}${esc(m.wa)}</span><span>${ic('dot')}${tasks} tarefa${tasks===1?'':'s'} em aberto</span></div>
      <div class="mact">${n?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}${em?`<a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(m.email).replace('%40','@')}">E-mail</a>`:''}
      ${m.guest&&canWrite&&isAdmin()?`<button class="btn ghost sm" data-eg="${esc(id)}">Editar</button><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}
@@ -641,7 +664,7 @@ $('team').addEventListener('click',async e=>{
   if(!isOwn)return;
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar remoção';return}
   const id=b.dataset.rm,name=nm(id);
-  try{await db.doc('members/'+id).delete();if((roles.admins||[]).includes(id))await db.doc('roles/main').set({owner:me,admins:roles.admins.filter(x=>x!==id)});addLog(`removeu ${name} da equipe`);toast(`${name} saiu da lista. Para cortar o acesso, remova também no Compartilhar do Claude.`)}catch(err){toast('Não foi possível remover.')}
+  try{const em=(members[id]?.email||'').toLowerCase();for(const [gid,g] of Object.entries(guestM))if((g.email||'').toLowerCase()===em)await db.doc('guests/'+gid).delete();await db.doc('members/'+id).delete();if((roles.admins||[]).includes(id))await db.doc('roles/main').set({owner:me,admins:roles.admins.filter(x=>x!==id)});addLog(`removeu ${name} da equipe`);toast(`${name} foi removido(a) e perdeu o acesso ao quadro.`)}catch(err){toast('Não foi possível remover.')}
 });
 function openReg(mode){
   regMode=typeof mode==='string'?mode:'self';
@@ -650,14 +673,14 @@ function openReg(mode){
   $('rh').textContent=self?'Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.':'Os dados aparecem para todos os participantes do quadro e são usados para avisos sobre as tarefas.';
   $('rct').textContent=self?'Concordo em compartilhar esses contatos com a equipe do projeto.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
   $('rlater').textContent=self?'Agora não':'Cancelar';
-  $('rerr').textContent='';$('rn').value=m.nome||'';$('re').value=m.email||'';$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
+  $('rerr').textContent='';$('rn').value=m.nome||(self&&guestByEmail()?.nome)||'';$('re').value=self?myEmail:m.email||'';$('re').readOnly=self;if(self&&!m.wa&&guestByEmail())m.wa=guestByEmail().wa;$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
 $('myreg').addEventListener('click',()=>openReg('self'));
 $('gadd').addEventListener('click',()=>openReg('new'));
 $('rlater').addEventListener('click',()=>shut('rov'));
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=m=>{$('rerr').textContent=m};err('');
-  if(!db||!me)return err('Não é possível salvar: o quadro precisa estar aberto no Claude, com sua conta conectada.');
+  if(!db||!me)return err('Não é possível salvar: entre na sua conta primeiro.');
   if(!$('rn').value.trim())return err('Informe o nome.');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('re').value.trim()))return err('Informe um e-mail válido.');
   if(!waNum($('rw').value))return err('Informe o WhatsApp com DDD, por exemplo (48) 99999-9999.');
@@ -670,9 +693,9 @@ $('rf').addEventListener('submit',async e=>{
     const isNew=regMode==='new',gid=isNew?uid():regMode.slice(2);
     try{await db.doc('guests/'+gid).set(g)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
     shut('rov');addLog(isNew?`cadastrou ${g.nome} na equipe`:`atualizou o cadastro de ${g.nome}`);
-    toast(isNew?`${g.nome} cadastrado(a). Para dar acesso ao quadro, compartilhe pelo botão Compartilhar.`:'Cadastro atualizado');return;
+    toast(isNew?`${g.nome} cadastrado(a). Envie o endereço do quadro: o acesso é com o e-mail ${g.email}.`:'Cadastro atualizado');return;
   }
-  const first=!members[me],m={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),ts:Date.now()};
+  const first=!members[me],m={nome:$('rn').value.trim(),email:myEmail,wa:$('rw').value.trim(),ts:Date.now()};
   try{await db.doc('members/'+me).set(m)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
   members={...members,[me]:m};shut('rov');
   for(const [gid,gm] of Object.entries(guestM)){
@@ -682,7 +705,7 @@ $('rf').addEventListener('submit',async e=>{
   }
   if(isOwn&&roles.owner!==me){try{await db.doc('roles/main').set({owner:me,admins:roles.admins||[]})}catch(err){}}
   if(first)addLog('entrou na equipe');
-  refreshWrite();render();toast(first?'Cadastro feito. Bem-vindo ao quadro!':'Cadastro atualizado');
+  refreshWrite();render();status(cards.length?'Quadro compartilhado · atualiza em tempo real':'Quadro vazio. Crie a primeira tarefa.');toast(first?'Cadastro feito. Bem-vindo ao quadro!':'Cadastro atualizado');
 });
 $('rw').addEventListener('input',()=>$('rw').setCustomValidity(''));
 $('re').addEventListener('input',()=>$('re').setCustomValidity(''));
@@ -700,33 +723,100 @@ $('pf').addEventListener('submit',async e=>{
 });
 function refreshWrite(){canWrite=!!(db&&me&&members[me]);}
 
+const CFG=window.KANBAN_CONFIG||{},BUCKET='anexos';
+let sb=null,myEmail='',started=false;
+const guestByEmail=()=>Object.values(guestM).find(g=>(g.email||'').toLowerCase()===myEmail);
+const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const URLS={},want=new Set();let urlT=null;
+function blob(id,fb=PX){if(URLS[id])return URLS[id];if(sb&&!want.has(id)){want.add(id);clearTimeout(urlT);urlT=setTimeout(fetchUrls,40)}return fb}
+async function fetchUrls(){
+  const ids=[...want].filter(i=>!URLS[i]);if(!ids.length)return;
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(ids,60*60*24*7);if(error||!data)return;
+  for(const r of data)if(r.signedUrl&&r.path)URLS[r.path]=r.signedUrl;
+  render();if($('ov').classList.contains('on'))renderAtt();
+}
+function makeDb(){
+  const subs={},tm={};
+  const fire=c=>{clearTimeout(tm[c]);tm[c]=setTimeout(()=>(subs[c]||[]).forEach(f=>f()),120)};
+  const on=(c,f)=>{(subs[c]||(subs[c]=new Set)).add(f);f()};
+  sb.channel('docs-rt').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)fire(c);else Object.keys(subs).forEach(fire)}).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(subs).forEach(fire)});
+  const chk=r=>{if(r.error)throw r.error};
+  const query=(col,o={})=>({
+    orderBy:(f,dir)=>query(col,{...o,order:[f,dir]}),
+    limit:n=>query(col,{...o,limit:n}),
+    onSnapshot(cb,ecb){on(col,async()=>{
+      let q=sb.from('docs').select('id,data').eq('col',col);
+      if(o.order)q=q.order('data->'+o.order[0],{ascending:o.order[1]!=='desc'});
+      if(o.limit)q=q.limit(o.limit);
+      const {data,error}=await q;if(error){ecb&&ecb(error);return}
+      cb({metadata:{fromCache:false},docs:data.map(r=>({id:r.id,data:()=>r.data}))});
+    })}
+  });
+  return{
+    collection:c=>query(c),
+    doc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
+      async set(data){chk(await sb.from('docs').upsert({col,id,data,updated_at:new Date().toISOString()}));fire(col)},
+      async delete(){chk(await sb.from('docs').delete().eq('col',col).eq('id',id));fire(col)},
+      onSnapshot(cb,ecb){on(col,async()=>{const {data,error}=await sb.from('docs').select('data').eq('col',col).eq('id',id).maybeSingle();if(error){ecb&&ecb(error);return}cb({exists:!!data,data:()=>data&&data.data})})}
+    }}
+  };
+}
+function makeAssets(){return{
+  async upload(f){const path=`${me}/${uid()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;return{id:path,contentType:f.type||'application/octet-stream',sizeBytes:f.size}},
+  async delete(id){const {error}=await sb.storage.from(BUCKET).remove([id]);if(error)throw error}
+}}
+
 route();
-const timer=setTimeout(()=>status('O quadro compartilhado não respondeu. Recarregue a página para tentar de novo.'),10000);
+// ---- login ----
+const aerr=m=>{$('aerr').textContent=m||'';$('aok').textContent=''};
+const aok=m=>{$('aok').textContent=m;$('aerr').textContent=''};
+const back=()=>location.origin+location.pathname;
+function showAuth(){$('aform').hidden=false;$('anoacc').hidden=true;$('auth').classList.add('on');$('ae').focus()}
+const okEmail=()=>{const e=$('ae').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){aerr('Informe um e-mail válido.');return''}return e};
+const ptErr=e=>{const m=(e&&e.message)||'';return /Invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link que enviamos antes de entrar.':/already registered/i.test(m)?'Este e-mail já tem conta. Use Entrar.':/at least 6/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/rate limit/i.test(m)?'Muitas tentativas. Aguarde alguns minutos.':m||'Não foi possível entrar.'};
+$('af').addEventListener('submit',async e=>{e.preventDefault();const em=okEmail();if(!em)return;if(!$('ap').value)return aerr('Informe a senha.');aerr('');
+  const {data,error}=await sb.auth.signInWithPassword({email:em,password:$('ap').value});if(error)return aerr(ptErr(error));start(data.session)});
+$('asign').addEventListener('click',async()=>{const em=okEmail();if(!em)return;if($('ap').value.length<6)return aerr('Crie uma senha com pelo menos 6 caracteres.');aerr('');
+  const {data,error}=await sb.auth.signUp({email:em,password:$('ap').value,options:{emailRedirectTo:back()}});if(error)return aerr(ptErr(error));
+  if(data.session)start(data.session);else aok('Conta criada. Abra o link que enviamos para '+em+' para confirmar e depois entre.')});
+$('alinkb').addEventListener('click',async()=>{const em=okEmail();if(!em)return;aerr('');
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:back()}});if(error)return aerr(ptErr(error));aok('Enviamos um link de acesso para '+em+'. Abra-o neste mesmo navegador.')});
+const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+$('aout').addEventListener('click',signOut);$('logout').addEventListener('click',signOut);
+
+async function start(session){
+  if(started||!session)return;started=true;
+  me=session.user.id;myEmail=(session.user.email||'').toLowerCase();
+  const {data:w,error}=await sb.rpc('whoami');
+  if(error){started=false;status('Não foi possível verificar seu acesso: '+error.message);return}
+  isOwn=!!w.owner;$('logout').hidden=false;
+  if(!w.participant){$('aform').hidden=true;$('anoacc').hidden=false;$('anoaccm').textContent=`A conta ${myEmail} ainda não faz parte deste quadro. Peça ao administrador para cadastrar este e-mail na aba Equipe e entre de novo.`;$('auth').classList.add('on');status('Sem acesso a este quadro.');return}
+  $('auth').classList.remove('on');
+  db=makeDb();assets=makeAssets();
+  const timer=setTimeout(()=>status('O quadro não respondeu. Recarregue a página para tentar de novo.'),10000);
+  db.collection('members').onSnapshot(snap=>{
+    selfM={};for(const d of snap.docs){const m=d.data();if(m&&m.nome)selfM[d.id]=m}
+    mergeM();refreshWrite();render();
+    if(me&&!members[me]&&!regAsked){regAsked=true;openReg();status('Complete seu cadastro para editar o quadro.')}
+  },()=>{});
+  db.collection('guests').onSnapshot(snap=>{guestM={};for(const d of snap.docs){const g=d.data();if(g&&g.nome)guestM[d.id]=g}mergeM();render()},()=>{});
+  db.doc('roles/main').onSnapshot(snap=>{roles=snap.exists?{admins:[],...snap.data()}:{owner:null,admins:[]};render()},()=>{});
+  db.doc('project/info').onSnapshot(snap=>{project=snap.exists?snap.data():{};render()},()=>{});
+  db.collection('log').orderBy('ts','desc').limit(40).onSnapshot(snap=>{log=snap.docs.map(d=>d.data());if(view==='projeto')render()},()=>{});
+  db.collection('cards').onSnapshot(snap=>{
+    clearTimeout(timer);
+    cards=snap.docs.map(d=>({id:d.id,...d.data()}));
+    status(members[me]?(cards.length?'Quadro compartilhado · atualiza em tempo real':'Quadro vazio. Crie a primeira tarefa.'):'Complete seu cadastro (aba Equipe) para editar o quadro.');
+    render();
+  },err=>{clearTimeout(timer);status('Não foi possível carregar o quadro: '+(err.message||''))});
+}
 (async()=>{
-  try{
-    if(typeof window.claude==='undefined'||!window.claude.use){clearTimeout(timer);$('offl').hidden=false;status('Fora do Claude: modo somente visualização, sem dados.');return}
-    db=await claude.use('db');
-    if(!db){clearTimeout(timer);status('Entre na sua conta Claude para ver e editar o quadro compartilhado.');canWrite=false;render();return}
-    claude.use('assets').then(a=>{assets=a}).catch(()=>{});
-    const user=await claude.use('user');
-    if(user){try{me=await user.id()}catch(e){}try{isOwn=!!(await user.isOwner())}catch(e){}}
-    db.collection('members').onSnapshot(snap=>{
-      selfM={};for(const d of snap.docs){const m=d.data();if(m&&m.nome)selfM[d.id]=m}
-      mergeM();
-      refreshWrite();render();
-      if(me&&!members[me]&&!regAsked&&!snap.metadata?.fromCache){regAsked=true;openReg();status('Faça seu cadastro para editar o quadro.')}
-    },()=>{});
-    db.collection('guests').onSnapshot(snap=>{guestM={};for(const d of snap.docs){const g=d.data();if(g&&g.nome)guestM[d.id]=g}mergeM();render()},()=>{});
-    db.doc('roles/main').onSnapshot(snap=>{roles=snap.exists?{admins:[],...snap.data()}:{owner:null,admins:[]};render()},()=>{});
-    db.doc('project/info').onSnapshot(snap=>{project=snap.exists?snap.data():{};render()},()=>{});
-    db.collection('log').orderBy('ts','desc').limit(40).onSnapshot(snap=>{log=snap.docs.map(d=>d.data());if(view==='projeto')render()},()=>{});
-    db.collection('cards').onSnapshot(snap=>{
-      clearTimeout(timer);
-      cards=snap.docs.map(d=>({id:d.id,...d.data()}));
-      status(!me||members[me]?(cards.length?'Quadro compartilhado · atualiza em tempo real':'Quadro vazio. Crie a primeira tarefa.'):'Faça seu cadastro (aba Equipe) para editar o quadro.');
-      render();
-    },err=>{clearTimeout(timer);status('Não foi possível carregar o quadro.')});
-  }catch(e){clearTimeout(timer);status('Não foi possível carregar o quadro.')}
+  if(!window.supabase||!CFG.url||!CFG.anonKey||/SEU-PROJETO/.test(CFG.url)){$('offl').hidden=false;status(window.supabase?'Configuração pendente (config.js).':'Não foi possível carregar a biblioteca do Supabase. Verifique a conexão.');return}
+  sb=supabase.createClient(CFG.url,CFG.anonKey);
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>start(ses),0)});
+  const {data}=await sb.auth.getSession();
+  if(data.session)start(data.session);else{status('Entre para acessar o quadro.');showAuth()}
 })();
 }
 </script>
