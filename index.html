@@ -48,6 +48,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 #status{font-size:13px;color:var(--mute);width:100%;display:flex;align-items:center;gap:8px}
 #status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
 </style>
+<div id="offl" role="alert" hidden>Este quadro está aberto fora do Claude: nada do que for feito aqui é salvo ou compartilhado. Abra pelo link do Claude para usar com a equipe.</div>
 <header>
   <div class="top">
     <div class="brand"><div class="mark">T<b>X</b>M</div><div><h1>Kanban</h1><small id="pname">Quadro da equipe</small></div></div>
@@ -219,6 +220,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .acts .danger{margin-right:auto}
+.ferr{flex:1 1 100%;margin:0;color:var(--mag);font-size:14px;font-weight:700}.ferr:empty{display:none}
+#offl{background:#C46A12;color:#fff;font-size:15px;font-weight:600;padding:12px 20px;text-align:center}#offl[hidden]{display:none}
 .att{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
 .atl{font-size:14px;color:var(--mute)}
 .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -280,7 +283,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 <div id="toast" role="status"><span id="tm"></span><a class="btn wa sm" id="tlink" target="_blank" rel="noopener" hidden></a><button class="btn" id="undo" hidden>Desfazer</button><button class="tg" id="tx" aria-label="Fechar" style="color:#fff">✕</button></div>
 
 <div class="ov" id="rov" role="dialog" aria-modal="true" aria-labelledby="rt">
-  <form class="dlg" id="rf">
+  <form class="dlg" id="rf" novalidate>
     <h2 id="rt">Cadastro no quadro</h2>
     <p class="hint" style="margin:0" id="rh">Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.</p>
     <label>Nome<input id="rn" required maxlength="80" autocomplete="name"></label>
@@ -288,6 +291,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
     <label>WhatsApp (com DDD)<input id="rw" type="tel" required maxlength="25" placeholder="(48) 99999-9999" autocomplete="tel"></label>
     <label class="sw"><input type="checkbox" id="rc" required><span id="rct">Concordo em compartilhar esses contatos com a equipe do projeto.</span></label>
     <div class="acts">
+      <p class="ferr" id="rerr" role="alert"></p>
       <button type="button" class="btn ghost" id="rlater">Agora não</button>
       <button type="submit" class="btn pri">Salvar cadastro</button>
     </div>
@@ -646,26 +650,30 @@ function openReg(mode){
   $('rh').textContent=self?'Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.':'Os dados aparecem para todos os participantes do quadro e são usados para avisos sobre as tarefas.';
   $('rct').textContent=self?'Concordo em compartilhar esses contatos com a equipe do projeto.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
   $('rlater').textContent=self?'Agora não':'Cancelar';
-  $('rn').value=m.nome||'';$('re').value=m.email||'';$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
+  $('rerr').textContent='';$('rn').value=m.nome||'';$('re').value=m.email||'';$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
 $('myreg').addEventListener('click',()=>openReg('self'));
 $('gadd').addEventListener('click',()=>openReg('new'));
 $('rlater').addEventListener('click',()=>shut('rov'));
 $('rf').addEventListener('submit',async e=>{
-  e.preventDefault();if(!db||!me)return;
+  e.preventDefault();
+  const err=m=>{$('rerr').textContent=m};err('');
+  if(!db||!me)return err('Não é possível salvar: o quadro precisa estar aberto no Claude, com sua conta conectada.');
+  if(!$('rn').value.trim())return err('Informe o nome.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('re').value.trim()))return err('Informe um e-mail válido.');
+  if(!waNum($('rw').value))return err('Informe o WhatsApp com DDD, por exemplo (48) 99999-9999.');
+  if(!$('rc').checked)return err('Marque a caixa de confirmação para continuar.');
   if(regMode!=='self'){
-    if(!isAdmin())return;
+    if(!isAdmin())return err('Só administradores podem cadastrar participantes.');
     const g={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),by:me,ts:Date.now()};
-    if(!waNum(g.wa)){$('rw').setCustomValidity('Informe o número com DDD.');$('rw').reportValidity();return}
     const em=g.email.toLowerCase(),dup=Object.entries(members).find(([id,x])=>id!==regMode&&(x.email||'').toLowerCase()===em);
-    if(dup){$('re').setCustomValidity(`${dup[1].nome} já está cadastrado(a) com este e-mail.`);$('re').reportValidity();return}
+    if(dup)return err(`${dup[1].nome} já está cadastrado(a) com este e-mail.`);
     const isNew=regMode==='new',gid=isNew?uid():regMode.slice(2);
-    try{await db.doc('guests/'+gid).set(g)}catch(err){toast('Não foi possível salvar o participante.');return}
+    try{await db.doc('guests/'+gid).set(g)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
     shut('rov');addLog(isNew?`cadastrou ${g.nome} na equipe`:`atualizou o cadastro de ${g.nome}`);
     toast(isNew?`${g.nome} cadastrado(a). Para dar acesso ao quadro, compartilhe pelo botão Compartilhar.`:'Cadastro atualizado');return;
   }
   const first=!members[me],m={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),ts:Date.now()};
-  if(!waNum(m.wa)){$('rw').setCustomValidity('Informe o número com DDD.');$('rw').reportValidity();return}
-  try{await db.doc('members/'+me).set(m)}catch(err){toast('Não foi possível salvar o cadastro.');return}
+  try{await db.doc('members/'+me).set(m)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
   members={...members,[me]:m};shut('rov');
   for(const [gid,gm] of Object.entries(guestM)){
     if((gm.email||'').toLowerCase()!==m.email.toLowerCase())continue;
@@ -696,6 +704,7 @@ route();
 const timer=setTimeout(()=>status('O quadro compartilhado não respondeu. Recarregue a página para tentar de novo.'),10000);
 (async()=>{
   try{
+    if(typeof window.claude==='undefined'||!window.claude.use){clearTimeout(timer);$('offl').hidden=false;status('Fora do Claude: modo somente visualização, sem dados.');return}
     db=await claude.use('db');
     if(!db){clearTimeout(timer);status('Entre na sua conta Claude para ver e editar o quadro compartilhado.');canWrite=false;render();return}
     claude.use('assets').then(a=>{assets=a}).catch(()=>{});
