@@ -326,6 +326,14 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
     <iframe id="rframe" title="Relatório final" style="flex:1;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>
   </div>
 </div>
+<div class="ov" id="back" role="dialog" aria-modal="true" aria-labelledby="bkt">
+  <div class="dlg" style="width:min(480px,100%)">
+    <div style="display:flex;gap:12px;align-items:center"><span class="ib" style="--c:#7A5AB8"><svg class="i" viewBox="0 0 24 24" style="color:#7A5AB8"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><h2 id="bkt" style="margin:0">Repensar a atividade?</h2></div>
+    <p class="obj" id="bkm" style="margin:0"></p>
+    <label>Motivo (opcional, fica registrado nas atividades)<textarea id="bkr" maxlength="300" placeholder="Ex.: cliente pediu ajuste no escopo"></textarea></label>
+    <div class="acts"><button type="button" class="btn ghost" id="bkno">Manter onde está</button><button type="button" class="btn pri" id="bkyes">Sim, repensar</button></div>
+  </div>
+</div>
 <div id="toast" role="status"><span id="tm"></span><a class="btn wa sm" id="tlink" target="_blank" rel="noopener" hidden></a><button class="btn" id="undo" hidden>Desfazer</button><button class="tg" id="tx" aria-label="Fechar" style="color:#fff">✕</button></div>
 
 <div class="ov" id="auth" role="dialog" aria-modal="true" aria-labelledby="at">
@@ -625,11 +633,25 @@ $('rcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeT
 $('rdl').addEventListener('click',async()=>{try{await R.download(repCur.name,repCur.html);$('rmsg').textContent='Arquivo baixado. Abra no navegador e use Imprimir → Salvar como PDF para ter o PDF.'}catch(e){$('rmsg').textContent='O download não foi concluído.'}});
 
 const R={pidOf:k=>k.pid,tasks:p=>cards.filter(k=>k.pid===p),pname,proj:p=>projects[p]||{},who,nm,meName:()=>members[me]?.nome||'',team:p=>access.filter(a=>a.pid===p).map(a=>({nome:person(a.email).nome,email:a.email,papel:a.role==='admin'?'Administrador':'Participante'})),logs:p=>log.filter(l=>l.pid===p),log:(t,p)=>addLog(p,t),download:async(name,html)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.append(a);a.click();a.remove()}};
+// ---------- Voltar etapa: perguntar se quer repensar ----------
+const FLOW=['backlog','analise','todo','doing','review','done'];
+const isBack=(from,to)=>FLOW.includes(from)&&FLOW.includes(to)&&FLOW.indexOf(to)<FLOW.indexOf(from);
+let backGo=null,backReason='',backOk=false;
+function askBack(k,to,go){
+  if(!isBack(k.col,to))return go();
+  backGo=go;$('bkr').value='';
+  $('bkm').innerHTML=`Você está levando <b>${esc(k.title)}</b> de <b>${esc(colOf(k.col).t)}</b> de volta para <b>${esc(colOf(to).t)}</b>, uma etapa anterior. Quer realmente repensar esta atividade?`;
+  $('back').classList.add('on');$('bkyes').focus();
+}
+$('bkno').addEventListener('click',()=>{backGo=null;shut('back')});
+$('bkyes').addEventListener('click',()=>{backReason=$('bkr').value.trim();shut('back');const g=backGo;backGo=null;if(g)g()});
+$('back').addEventListener('click',e=>{if(e.target.id==='back'){backGo=null;shut('back')}});
+const logReason=(k,to)=>{if(backReason){R.log(`repensou "${k.title}" (voltou para ${colOf(to).t}): ${backReason}`,R.pidOf(k));backReason=''}};
 let pastOk=false;
 const resetPast=()=>{pastOk=false;$('fwarn').hidden=true;$('fsave').textContent='Salvar'};
-$('fs').addEventListener('input',resetPast);$('fp').addEventListener('input',resetPast);
+$('fs').addEventListener('input',resetPast);$('fp').addEventListener('input',resetPast);$('fc').addEventListener('change',()=>{backOk=false});
 function open(k,col){
-  resetPast();
+  resetPast();backOk=false;backReason='';
   if(!canWrite&&!k){if(me&&!members[me])openReg('self');return}
   if(!k&&!plist().length){toast(isGestor?'Crie um projeto primeiro, na aba Projeto.':'Você ainda não participa de nenhum projeto.');return}
   editing=k||null;
@@ -668,6 +690,7 @@ $('f').addEventListener('submit',e=>{
    if(start&&start<t&&start!==pv.start)past.push(`o início (${fmtL(start)})`);
    if(due&&due<t&&due!==pv.due)past.push(`o prazo (${fmtL(due)})`);
    if(past.length&&!pastOk){pastOk=true;$('fwarn').innerHTML=`<span aria-hidden="true">⚠️</span><span><b>Data anterior a hoje.</b> ${esc((x=>x[0].toUpperCase()+x.slice(1))(past.join(' e ')))} ${past.length>1?'estão':'está'} no passado. Confira se é isso mesmo, por exemplo ao registrar algo que já aconteceu. Para manter, clique em <b>Confirmar e salvar</b>.</span>`;$('fwarn').hidden=false;$('fsave').textContent='Confirmar e salvar';$('fwarn').scrollIntoView?.({block:'nearest'});return}}
+  if(editing&&!backOk&&isBack(editing.col,col)){askBack(editing,col,()=>{backOk=true;$('f').dispatchEvent(new Event('submit',{cancelable:true}))});return}
   const prev=editing,pj=prev?.pid||$('fpj').value;
   const k={id:prev?.id||uid(),pid:pj,title,desc:$('fd').value.trim(),resp:$('fo').value,start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
   doneMark(k,prev);
@@ -679,10 +702,11 @@ $('f').addEventListener('submit',e=>{
   addLog(pj,ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`);
   notify(k,ev,!prev||prev.resp!==k.resp?'nova':ev);
   maybeFinal(k,prev?.col);
+  if(prev&&prev.col!==col)logReason(k,col);
 });
 $('cancel').addEventListener('click',close);
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut('fin');shut('rep');if($('lb').classList.contains('on'))return shut('lb');close();shut('rov');shut('pov')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut('back');backGo=null;shut('fin');shut('rep');if($('lb').classList.contains('on'))return shut('lb');close();shut('rov');shut('pov')}});
 $('del').addEventListener('click',async()=>{
   if(!editing||!db)return;const k=editing;close();
   cards=cards.filter(c=>c.id!==k.id);render();lastDel=k;
@@ -736,10 +760,13 @@ B.addEventListener('drop',e=>{
   let order;
   if(after){const a=cards.find(x=>x.id===after.dataset.id),i=sibs.indexOf(after),p=i>0?cards.find(x=>x.id===sibs[i-1].dataset.id):null;order=p?((p.order||0)+(a.order||0))/2:(a.order||0)-1}
   else order=maxOrder(col)+1;
+  askBack(k,col,()=>{
   const n=doneMark({...k,col,order,updated:Date.now()},k);
   cards=cards.map(x=>x.id===n.id?n:x);render();save(n);
   if(k.col!==col){addLog(k.pid,`moveu "${k.title}" para ${colOf(col).t}`);notify(n,'move','move')}
   maybeFinal(n,k.col);
+  logReason(k,col);
+  });
 });
 
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(ts).toLocaleDateString('pt-BR')};
