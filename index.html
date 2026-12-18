@@ -459,7 +459,7 @@ function renderBoard(){
   $('board').innerHTML=COLS.map(col=>{
     const list=cards.filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
     const m=mini.includes(col.id);
-    const tot=cards.length,pc=tot?Math.round(cards.filter(k=>k.col===col.id).length/tot*100):0;
+    const tot=cards.length,pc=String(tot?Math.round(cards.filter(k=>k.col===col.id).length/tot*100):0).padStart(2,'0');
     const card=k=>{
       const late=k.due&&k.due<t&&col.id!=='done';
       const d=k.start&&k.due&&k.start!==k.due?`${esc(fmt(k.start))} – ${esc(fmt(k.due))}`:esc(fmt(k.due||k.start||''));
