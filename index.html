@@ -310,6 +310,22 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
   </form>
 </div>
 <div class="ov" id="lb" role="dialog" aria-modal="true" aria-label="Imagem"><figure class="lbf"><img id="lbi" alt=""><figcaption><span id="lbc"></span><button type="button" class="btn ghost sm" id="lbx" style="color:#fff;border-color:#ffffff55">Fechar</button></figcaption></figure></div>
+<div class="ov" id="fin" role="dialog" aria-modal="true" aria-labelledby="fint">
+  <div class="dlg" style="align-items:center;text-align:center;width:min(460px,100%)">
+    <span class="ib" style="--c:#0B7A6E;width:72px;height:72px;border-radius:22px"><svg class="i" viewBox="0 0 24 24" style="width:40px;height:40px;color:#0B7A6E"><path class="f" d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.6a1 1 0 0 0-1 1.2c.5 2.3 2 3.8 4 4.1M17 5h2.4a1 1 0 0 1 1 1.2c-.5 2.3-2 3.8-4 4.1M12 14v3M8.5 21.5h7M9.6 21.5l.4-4.5h4l.4 4.5"/><path class="a" d="m12 4.6.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z"/></svg></span>
+    <h2 id="fint">Projeto concluído</h2>
+    <p class="obj" id="finm" style="margin:0"></p>
+    <div class="acts" style="justify-content:center;width:100%"><button type="button" class="btn ghost" id="finno">Agora não</button><button type="button" class="btn pri" id="finyes">Fazer relatório final</button></div>
+  </div>
+</div>
+<div class="ov" id="rep" role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="dlg" style="width:min(1000px,100%);height:min(900px,92vh)">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 id="rtitle" style="font-size:20px">Relatório final</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri sm" id="rdl">Baixar relatório</button><button type="button" class="btn ghost sm" id="rcp">Copiar texto</button><button type="button" class="btn ghost sm" id="rx">Fechar</button></div></div>
+    <p class="anote" id="rmsg" role="status"></p>
+    <iframe id="rframe" title="Relatório final" style="flex:1;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>
+  </div>
+</div>
 <div id="toast" role="status"><span id="tm"></span><a class="btn wa sm" id="tlink" target="_blank" rel="noopener" hidden></a><button class="btn" id="undo" hidden>Desfazer</button><button class="tg" id="tx" aria-label="Fechar" style="color:#fff">✕</button></div>
 
 <div class="ov" id="auth" role="dialog" aria-modal="true" aria-labelledby="at">
@@ -559,6 +575,56 @@ function fillResp(pj,k){
   $('fo').innerHTML='<option value="">Sem responsável</option>'+ems.map(p=>`<option value="${esc(p.email)}">${esc(p.nome)}</option>`).join('')+(k?.resp&&!ems.some(p=>p.email===k.resp)?`<option value="${esc(k.resp)}">${esc(person(k.resp).nome)} (fora do projeto)</option>`:'');
   $('fo').value=k?.resp||'';
 }
+
+// ---------- Relatório final ----------
+const doneMark=(k,prev)=>{if(k.col==='done'){const was=prev&&prev.col==='done';k.doneAt=was?(prev.doneAt||''):today();if(!k.doneAt)delete k.doneAt}else delete k.doneAt;return k};
+let finP=null;
+function maybeFinal(k,prevCol){
+  if(k.col!=='done'||prevCol==='done')return;
+  const p=R.pidOf(k),l=R.tasks(p);
+  if(!l.length||l.some(x=>x.col!=='done'))return;
+  finP=p;$('finm').textContent=`Todas as ${l.length} tarefa${l.length>1?'s':''} de ${R.pname(p)} estão concluídas. Quer fazer o relatório final do projeto?`;
+  setTimeout(()=>$('fin').classList.add('on'),400);
+}
+$('finno').addEventListener('click',()=>shut('fin'));
+$('finyes').addEventListener('click',()=>{shut('fin');openReport(finP)});
+const dBR=s=>{if(!s)return'—';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+function buildReport(p){
+  const pr=R.proj(p),l=R.tasks(p).slice().sort((a,b)=>(a.doneAt||a.due||'9').localeCompare(b.doneAt||b.due||'9')),t=today();
+  const sit=k=>k.col!=='done'?{t:'Em aberto',c:'#C46A12'}:!k.due?{t:'Concluída',c:'#0B7A6E'}:!k.doneAt?{t:'Concluída (data não registrada)',c:'#5B6673'}:k.doneAt<=k.due?{t:'No prazo',c:'#0B7A6E'}:{t:`Atrasada (+${diff(pd(k.due),pd(k.doneAt))} d)`,c:'#C2255C'};
+  const dn=l.filter(k=>k.col==='done').length,noPrazo=l.filter(k=>k.col==='done'&&k.due&&k.doneAt&&k.doneAt<=k.due).length,atras=l.filter(k=>k.col==='done'&&k.due&&k.doneAt&&k.doneAt>k.due).length;
+  const starts=l.map(k=>k.start||k.due).filter(Boolean).sort(),ends=l.map(k=>k.doneAt||k.due).filter(Boolean).sort();
+  const real=starts.length?`${dBR(starts[0])} a ${dBR(ends[ends.length-1]||starts[starts.length-1])}`:'—';
+  const ms=(pr.marcos||[]).filter(m=>m&&m.d).sort((a,b)=>a.d.localeCompare(b.d));
+  const team=R.team(p),lg=R.logs(p).slice().sort((a,b)=>a.ts-b.ts).slice(-80);
+  const files=l.flatMap(k=>(k.files||[]).map(f=>({k:k.title,n:f.name})).concat((k.links||[]).map(x=>({k:k.title,n:x.url}))));
+  const logo=document.querySelector('.mark img')?.src||'';
+  const gen=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}),by=R.meName();
+  const css=`body{margin:0;background:#fff;color:#1E2A38;font:15px/1.55 Figtree,system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:40px 32px 60px}header{display:flex;align-items:center;gap:16px;border-bottom:4px solid #E23E7A;padding-bottom:20px;margin-bottom:28px}.mk{background:#1E2A38;border-radius:12px;padding:10px 12px;display:flex}.mk img{height:20px}h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:-.02em}h2{font-size:19px;margin:32px 0 10px}.sub{color:#5B6673;font-size:14px;margin-top:4px}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kp div{background:#F4F5F2;border-radius:12px;padding:12px 14px}.kp small{display:block;color:#5B6673;font-size:12px}.kp b{font-size:20px}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #E2E5E1;vertical-align:top}th{font-size:12px;color:#5B6673;font-weight:700}.tag{font-weight:700;white-space:nowrap}ul{padding-left:18px}li{margin:3px 0}.lg li{list-style:none;margin-left:-18px}.lg small{color:#5B6673}footer{margin-top:40px;color:#5B6673;font-size:12px;border-top:1px solid #E2E5E1;padding-top:12px}@media print{main{padding:0}h2{break-after:avoid}tr{break-inside:avoid}}`;
+  const body=`<main><header>${logo?`<div class="mk"><img src="${logo}" alt="TXM"></div>`:''}<div><div class="sub">Relatório final${pr.cliente?' · '+esc(pr.cliente):''}</div><h1>${esc(pr.nome||R.pname(p))}</h1><div class="sub">Gerado em ${esc(gen)}${by?' por '+esc(by):''}</div></div></header>
+<div class="kp"><div><small>Tarefas concluídas</small><b>${dn} de ${l.length}</b></div><div><small>Concluídas no prazo</small><b>${noPrazo}</b></div><div><small>Concluídas com atraso</small><b>${atras}</b></div><div><small>Período previsto</small><b style="font-size:15px">${dBR(pr.inicio)} a ${dBR(pr.fim)}</b></div><div><small>Execução das tarefas</small><b style="font-size:15px">${real}</b></div></div>
+${pr.objetivo?`<h2>Objetivo</h2><p style="white-space:pre-wrap">${esc(pr.objetivo)}</p>`:''}
+${ms.length?`<h2>Prazos e marcos</h2><table><thead><tr><th>Marco</th><th>Data</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${esc(m.n||'Marco')}</td><td>${dBR(m.d)}</td></tr>`).join('')}</tbody></table>`:''}
+<h2>Tarefas</h2><table><thead><tr><th>Tarefa</th><th>Responsável</th><th>Início</th><th>Prazo</th><th>Concluída em</th><th>Situação</th></tr></thead><tbody>${l.map(k=>{const s=sit(k);return `<tr><td><b>${esc(k.title)}</b>${k.desc?`<br><span style="color:#5B6673">${esc(k.desc)}</span>`:''}</td><td>${esc(R.who(k)||'—')}</td><td>${dBR(k.start)}</td><td>${dBR(k.due)}</td><td>${dBR(k.doneAt)}</td><td class="tag" style="color:${s.c}">${s.t}</td></tr>`}).join('')}</tbody></table>
+${team.length?`<h2>Equipe</h2><ul>${team.map(m=>`<li><b>${esc(m.nome)}</b>${m.papel?' · '+esc(m.papel):''}${m.email?' · '+esc(m.email):''}</li>`).join('')}</ul>`:''}
+${files.length?`<h2>Anexos e links</h2><ul>${files.map(f=>`<li>${esc(f.n)} <span style="color:#5B6673">(${esc(f.k)})</span></li>`).join('')}</ul>`:''}
+${lg.length?`<h2>Linha do tempo</h2><ul class="lg">${lg.map(x=>`<li><small>${esc(new Date(x.ts).toLocaleDateString('pt-BR'))}</small> · <b>${esc(R.nm(x.by))}</b> ${esc(x.text)}</li>`).join('')}</ul>`:''}
+<footer>Relatório gerado pelo Kanban TXM · TXM Methods</footer></main>`;
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório final · ${esc(pr.nome||R.pname(p))}</title><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${body}</body></html>`;
+  const txt=[`RELATÓRIO FINAL — ${pr.nome||R.pname(p)}${pr.cliente?' ('+pr.cliente+')':''}`,`Gerado em ${gen}${by?' por '+by:''}`,'',`Tarefas concluídas: ${dn} de ${l.length} · no prazo: ${noPrazo} · com atraso: ${atras}`,`Período previsto: ${dBR(pr.inicio)} a ${dBR(pr.fim)} · execução: ${real}`,pr.objetivo?'\nOBJETIVO\n'+pr.objetivo:'',ms.length?'\nPRAZOS E MARCOS\n'+ms.map(m=>`- ${m.n||'Marco'}: ${dBR(m.d)}`).join('\n'):'','\nTAREFAS\n'+l.map(k=>`- ${k.title} | ${R.who(k)||'sem responsável'} | prazo ${dBR(k.due)} | concluída ${dBR(k.doneAt)} | ${sit(k).t}`).join('\n'),team.length?'\nEQUIPE\n'+team.map(m=>`- ${m.nome}${m.papel?' ('+m.papel+')':''}`).join('\n'):''].filter(x=>x!=='').join('\n');
+  return{html,txt,name:('Relatorio final - '+(pr.nome||'projeto')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]+/g,'').replace(/\s+/g,' ').trim().slice(0,80)+'.html'};
+}
+let repCur=null;
+function openReport(p){
+  if(!p)return;repCur=buildReport(p);
+  $('rframe').srcdoc=repCur.html;$('rtitle').textContent='Relatório final · '+R.pname(p);$('rmsg').textContent='';
+  $('rep').classList.add('on');R.log('gerou o relatório final',p);
+}
+$('rx').addEventListener('click',()=>shut('rep'));
+$('rcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(repCur.txt);$('rmsg').textContent='Texto copiado.'}catch(e){$('rmsg').textContent='Não foi possível copiar neste navegador.'}});
+$('rdl').addEventListener('click',async()=>{try{await R.download(repCur.name,repCur.html);$('rmsg').textContent='Arquivo baixado. Abra no navegador e use Imprimir → Salvar como PDF para ter o PDF.'}catch(e){$('rmsg').textContent='O download não foi concluído.'}});
+
+const R={pidOf:k=>k.pid,tasks:p=>cards.filter(k=>k.pid===p),pname,proj:p=>projects[p]||{},who,nm,meName:()=>members[me]?.nome||'',team:p=>access.filter(a=>a.pid===p).map(a=>({nome:person(a.email).nome,email:a.email,papel:a.role==='admin'?'Administrador':'Participante'})),logs:p=>log.filter(l=>l.pid===p),log:(t,p)=>addLog(p,t),download:async(name,html)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.append(a);a.click();a.remove()}};
 let pastOk=false;
 const resetPast=()=>{pastOk=false;$('fwarn').hidden=true;$('fsave').textContent='Salvar'};
 $('fs').addEventListener('input',resetPast);$('fp').addEventListener('input',resetPast);
@@ -604,6 +670,7 @@ $('f').addEventListener('submit',e=>{
    if(past.length&&!pastOk){pastOk=true;$('fwarn').innerHTML=`<span aria-hidden="true">⚠️</span><span><b>Data anterior a hoje.</b> ${esc((x=>x[0].toUpperCase()+x.slice(1))(past.join(' e ')))} ${past.length>1?'estão':'está'} no passado. Confira se é isso mesmo, por exemplo ao registrar algo que já aconteceu. Para manter, clique em <b>Confirmar e salvar</b>.</span>`;$('fwarn').hidden=false;$('fsave').textContent='Confirmar e salvar';$('fwarn').scrollIntoView?.({block:'nearest'});return}}
   const prev=editing,pj=prev?.pid||$('fpj').value;
   const k={id:prev?.id||uid(),pid:pj,title,desc:$('fd').value.trim(),resp:$('fo').value,start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
+  doneMark(k,prev);
   fresh=[];if(assets)for(const id of dropped)assets.delete(id).catch(()=>{});dropped=[];
   const added=k.files.length+links.length-((prev?.files||[]).length+(prev?.links||[]).length);
   const i=cards.findIndex(c=>c.id===k.id);if(i>=0)cards[i]=k;else cards.push(k);
@@ -611,10 +678,11 @@ $('f').addEventListener('submit',e=>{
   const ev=!prev?'nova':prev.col!==col?'move':'edit';
   addLog(pj,ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`);
   notify(k,ev,!prev||prev.resp!==k.resp?'nova':ev);
+  maybeFinal(k,prev?.col);
 });
 $('cancel').addEventListener('click',close);
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lb').classList.contains('on'))return shut('lb');close();shut('rov');shut('pov')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut('fin');shut('rep');if($('lb').classList.contains('on'))return shut('lb');close();shut('rov');shut('pov')}});
 $('del').addEventListener('click',async()=>{
   if(!editing||!db)return;const k=editing;close();
   cards=cards.filter(c=>c.id!==k.id);render();lastDel=k;
@@ -668,9 +736,10 @@ B.addEventListener('drop',e=>{
   let order;
   if(after){const a=cards.find(x=>x.id===after.dataset.id),i=sibs.indexOf(after),p=i>0?cards.find(x=>x.id===sibs[i-1].dataset.id):null;order=p?((p.order||0)+(a.order||0))/2:(a.order||0)-1}
   else order=maxOrder(col)+1;
-  const n={...k,col,order,updated:Date.now()};
+  const n=doneMark({...k,col,order,updated:Date.now()},k);
   cards=cards.map(x=>x.id===n.id?n:x);render();save(n);
   if(k.col!==col){addLog(k.pid,`moveu "${k.title}" para ${colOf(col).t}`);notify(n,'move','move')}
+  maybeFinal(n,k.col);
 });
 
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(ts).toLocaleDateString('pt-BR')};
@@ -690,7 +759,7 @@ function renderProject(){
   const ed=canWrite&&canAdmin(cur)?`<button class="btn ghost" id="pedit">Editar projeto</button>`:'';
   const left=p.fim?diff(pd(t),pd(p.fim)):null,ms=marcos();
   $('pinfo').innerHTML=`<div class="pcard" style="border-top:6px solid ${pcol(cur)}">
-   <div class="phead"><div>${p.cliente?`<div class="pcl">${ic('brief')}${esc(p.cliente)}</div>`:''}<h2>${esc(p.nome||'Projeto sem nome')}</h2></div>${ed}</div>
+   <div class="phead"><div>${p.cliente?`<div class="pcl">${ic('brief')}${esc(p.cliente)}</div>`:''}<h2>${esc(p.nome||'Projeto sem nome')}</h2></div><div class="nav">${st.tot&&st.dn===st.tot?`<button class="btn pri" id="prep">Relatório final</button>`:''}${ed}</div></div>
    ${p.objetivo?`<p class="obj">${esc(p.objetivo)}</p>`:`<p class="obj" style="color:var(--mute)">${canAdmin(cur)?'Defina o objetivo, o cliente e os prazos em “Editar projeto”.':'Os administradores ainda não descreveram o projeto.'}</p>`}
    <div class="kpis">
     <div class="kpi"><small>Início</small><b>${esc(fmtL(p.inicio))}</b></div>
@@ -702,6 +771,7 @@ function renderProject(){
    <div><h3 style="margin:0 0 10px;font-size:17px;font-weight:800">Prazos e marcos</h3>${ms.length?`<ul class="ms">${ms.map(m=>{const dd=diff(pd(t),pd(m.d));return `<li class="${dd<0?'past':''}"><span class="dia"></span><span>${esc(m.n||'Marco')}</span><span class="when">${esc(fmtL(m.d))} · ${dd<0?'passou':dd===0?'hoje':`em ${dd} d`}</span></li>`}).join('')}</ul>`:`<p class="hint" style="margin:0">Nenhum prazo cadastrado.</p>`}</div>
   </div>`;
   const pe=$('pedit');if(pe)pe.addEventListener('click',()=>openProj(cur));
+  const pr=$('prep');if(pr)pr.addEventListener('click',()=>openReport(cur));
 }
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setCur(b.dataset.p)});
 $('pnew').addEventListener('click',()=>openProj(null));
