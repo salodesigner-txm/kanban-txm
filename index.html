@@ -42,6 +42,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .sbox:focus-within{border-color:var(--blue)}
 #q{background:transparent;border:0;outline:0;padding:10px 0;width:220px;font-size:16px;color:var(--ink)}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.ppill{background:#E23E7A;color:#fff;text-decoration:none;max-width:320px;box-shadow:0 6px 16px -6px #E23E7A99}.ppill:hover{background:#C9306A}.ppill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pri{background:#3B4FE0;color:#fff;box-shadow:0 6px 16px -6px #3B4FE099}.pri:hover{background:#2F41C4}
 .ghost{background:transparent;border:1.5px solid var(--line)}
 .danger{background:transparent;color:var(--mag);border:1.5px solid var(--mag)}
@@ -63,6 +64,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
       <label class="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar tarefa ou pessoa" aria-label="Buscar"></label>
       <button class="btn ghost" id="logout" hidden title="Sair da conta">Sair</button>
       <button class="btn pri" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button>
+      <a class="btn ppill" id="ppill" href="#projeto" title="Ver informações do projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projeto sem nome</span></a>
     </div>
     <div id="status">Carregando quadro…</div>
   </div>
@@ -383,6 +385,7 @@ let view='quadro',month=(()=>{const d=new Date();return new Date(d.getFullYear()
 
 function render(){
   for(const v of VIEWS)$('v-'+v).hidden=v!==view;
+  $('ppn').textContent=project.nome||'Projeto sem nome';$('ppill').title=project.cliente?project.nome+' · '+project.cliente:'Ver informações do projeto';
   $('pname').textContent=project.nome?project.nome+(project.cliente?' · '+project.cliente:''):'Quadro da equipe';
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(view==='gantt')return renderGantt();
