@@ -43,6 +43,27 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 #q{background:transparent;border:0;outline:0;padding:10px 0;width:220px;font-size:16px;color:var(--ink)}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
 .ppill{background:#E23E7A;color:#fff;text-decoration:none;max-width:320px;box-shadow:0 6px 16px -6px #E23E7A99}.ppill:hover{background:#C9306A}.ppill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwrap{position:relative}
+.pmenu{position:absolute;top:calc(100% + 8px);left:0;z-index:15;min-width:280px;max-width:min(360px,90vw);max-height:min(360px,60vh);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -12px #1E2A3855;padding:8px;display:flex;flex-direction:column;gap:2px}
+.pmenu[hidden]{display:none}
+.pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;min-height:44px}
+.pmenu button:hover,.pmenu button[aria-checked=true]{background:var(--bg)}
+.pmenu button[aria-checked=true]{color:#E23E7A}
+.pmenu small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.pmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.pdot{width:12px;height:12px;border-radius:4px;background:var(--p);flex:none;display:inline-block}
+.ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--p);align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptag .pdot{width:9px;height:9px;border-radius:3px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.pli{border:1.5px solid var(--line);border-left:6px solid var(--p);background:var(--card);border-radius:18px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.pli:hover{border-color:var(--p)}.pli[aria-current=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+.pli b{font-size:17px;line-height:1.2}.pli small{color:var(--mute);font-size:13px}
+.pli .prog{height:8px}
+.gbox{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.gbox[hidden]{display:none}
+.gbox h3{margin:0;font-size:18px;font-weight:800}
+.glist{display:flex;flex-wrap:wrap;gap:8px}.glist span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
+.glist button{border:0;background:transparent;cursor:pointer;width:28px;height:28px;border-radius:50%;color:var(--mute)}
 .pri{background:#3B4FE0;color:#fff;box-shadow:0 6px 16px -6px #3B4FE099}.pri:hover{background:#2F41C4}
 .ghost{background:transparent;border:1.5px solid var(--line)}
 .danger{background:transparent;color:var(--mag);border:1.5px solid var(--mag)}
@@ -63,7 +84,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
     <div class="tools">
       <label class="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar tarefa ou pessoa" aria-label="Buscar"></label>
       <button class="btn pri" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button>
-      <a class="btn ppill" id="ppill" href="#projeto" title="Ver informações do projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projeto sem nome</span></a>
+      <div class="pwrap"><button type="button" class="btn ppill" id="ppill" aria-haspopup="true" aria-expanded="false" title="Trocar de projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projetos</span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button><div class="pmenu" id="pmenu" role="menu" hidden></div></div>
     </div>
     <div id="status">Carregando quadro…</div>
   </div>
@@ -202,7 +223,7 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
   </section>
   <section class="view" id="v-projeto" hidden>
     <div class="pgrid">
-      <div class="pmain" id="pinfo"></div>
+      <div class="pmain"><div class="vh"><h2>Projetos</h2><div class="nav"><button class="btn pri" id="pnew" hidden>+ Novo projeto</button></div></div><div class="plist" id="plist"></div><div id="pinfo"></div></div>
       <aside class="feed"><h3>Atividades recentes</h3><ol id="log"></ol></aside>
     </div>
   </section>
@@ -253,6 +274,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="f">
     <h2 id="dt">Nova tarefa</h2>
+    <label id="fpjl">Projeto<select id="fpj"></select></label>
     <label>Título<input id="ft" required maxlength="140"></label>
     <label>Descrição<textarea id="fd" maxlength="2000"></textarea></label>
     <div class="row">
@@ -335,6 +357,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let cards=[],db=null,editing=null,dragId=null,lastDel=null,toastT=null,canWrite=false;
 let selfM={},guestM={},regMode='self';
 let me=null,isOwn=false,members={},membersReady=false,roles={owner:null,admins:[]},project={},log=[],regAsked=false;
+let projects={},legacy=null,cur=(()=>{try{return localStorage.getItem('txm-proj')||'all'}catch(e){return'all'}})();
+const PCOL=['#3B4FE0','#E23E7A','#0B7A6E','#C46A12','#7A5AB8','#2B8BC6','#5B6673','#B8860B'];
+const allP=()=>{const o={...projects};if(legacy||cards.some(k=>!k.pid))o.principal={nome:'Projeto principal',...(legacy||{})};return o};
+const plist=()=>Object.entries(allP()).sort((a,b)=>(a[1].nome||'').localeCompare(b[1].nome||''));
+const pcol=p=>allP()[p]?.cor||PCOL[Math.max(0,plist().findIndex(([id])=>id===p))%PCOL.length];
+const pname=p=>allP()[p]?.nome||'Projeto sem nome';
+const pidOf=k=>k.pid||'principal';
+const inScope=k=>cur==='all'||pidOf(k)===cur;
+const sc=()=>cards.filter(inScope);
+const canAdmin=()=>isAdmin();
 const isAdmin=()=>isOwn||(me&&(roles.admins||[]).includes(me));
 const who=k=>(k.ownerId&&members[k.ownerId]?.nome)||k.owner||'';
 const nm=id=>members[id]?.nome||'Alguém';
@@ -356,12 +388,13 @@ const span=k=>{const s=k.start||k.due,e=k.due||k.start;if(!s)return null;return 
 const match=k=>{const q=$('q').value.trim().toLowerCase();return !q||(k.title+' '+who(k)+' '+(k.desc||'')).toLowerCase().includes(q)};
 const legend=()=>COLS.map(c=>`<span style="--c:${c.c}">${ic(c.id)}${c.t}</span>`).join('');
 const VIEWS=['quadro','gantt','calendario','projeto','equipe'];
-const marcos=()=>(project.marcos||[]).filter(m=>m&&m.d).sort((a,b)=>a.d.localeCompare(b.d));
+const marcos=()=>Object.entries(allP()).filter(([id])=>cur==='all'||id===cur).flatMap(([id,p])=>(p.marcos||[]).filter(m=>m&&m.d).map(m=>({...m,pid:id,n:cur==='all'?(p.nome||'Projeto')+': '+(m.n||'Marco'):m.n}))).sort((a,b)=>a.d.localeCompare(b.d));
 let view='quadro',month=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
 
 function render(){
   for(const v of VIEWS)$('v-'+v).hidden=v!==view;
-  $('ppn').textContent=project.nome||'Projeto sem nome';$('ppill').title=project.cliente?project.nome+' · '+project.cliente:'Ver informações do projeto';
+  if(cur!=='all'&&!allP()[cur])cur='all';if(cur==='all'&&plist().length===1)cur=plist()[0][0];project=cur==='all'?{}:(allP()[cur]||{});
+  $('ppn').textContent=cur==='all'?(plist().length?'Todos os projetos':'Nenhum projeto'):pname(cur);
   $('pname').textContent=project.nome?project.nome+(project.cliente?' · '+project.cliente:''):'Quadro da equipe';
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(view==='gantt')return renderGantt();
@@ -373,7 +406,7 @@ function render(){
 
 function renderGantt(){
   $('lg1').innerHTML=legend();
-  const all=cards.filter(match),dated=all.filter(span).sort((a,b)=>span(a)[0].localeCompare(span(b)[0])||(a.order||0)-(b.order||0));
+  const all=sc().filter(match),dated=all.filter(span).sort((a,b)=>span(a)[0].localeCompare(span(b)[0])||(a.order||0)-(b.order||0));
   const und=all.length-dated.length;
   $('gnote').textContent=und?`${und} tarefa${und>1?'s':''} sem data de início ou prazo não aparece${und>1?'m':''} no cronograma.`:'';
   const ms=marcos();
@@ -387,8 +420,8 @@ function renderGantt(){
   const mrow=`<div class="gr" style="--n:${n};min-height:28px;border-bottom:0"><div class="gl"></div>${months.map(([i,d],j)=>{const end=j+1<months.length?months[j+1][0]:n;return `<div class="gm" style="grid-column:${i+2}/${end+2}">${MES[d.getMonth()]} ${d.getFullYear()}</div>`}).join('')}</div>`;
   const hrow=`<div class="gr" style="--n:${n}"><div class="gl">Tarefa</div>${days.map(d=>`<div class="gh${d.getDay()%6===0?' we':''}${ymd(d)===t?' td':''}">${WD[d.getDay()][0]}<br>${d.getDate()}</div>`).join('')}</div>`;
   const rows=dated.map(k=>{const [s,e]=span(k),c=colOf(k.col),x=diff(a,pd(s))+2,w=diff(pd(s),pd(e))+1;
-    return `<div class="gr" style="--n:${n}"><div class="gl" title="${esc(k.title)}" style="color:${c.c}">${ic(k.col)}<span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;margin-left:8px">${esc(k.title)}</span></div><button class="bar${k.col==='blocked'?' bl':''}" data-id="${esc(k.id)}" style="--c:${c.c};grid-column:${x}/span ${w}" title="${esc(k.title)} · ${esc(fmt(s))} a ${esc(fmt(e))}">${esc(who(k))}</button></div>`}).join('');
-  const mrw=ms.length?`<div class="gr" style="--n:${n};background:color-mix(in srgb,var(--mag) 6%,var(--card))"><div class="gl" style="color:var(--mag)">Marcos do projeto</div>${ms.map(m=>{const x=diff(a,pd(m.d))+2;return x>=2&&x<n+2?`<span class="msk" style="grid-column:${x}" title="${esc(m.n||'Marco')} · ${esc(fmt(m.d))}"></span>`:''}).join('')}</div>`:'';
+    return `<div class="gr" style="--n:${n}"><div class="gl" title="${esc((cur==='all'?pname(pidOf(k))+' · ':'')+k.title)}" style="color:${c.c}">${cur==='all'?`<span class="pdot" style="--p:${pcol(pidOf(k))};margin-right:8px"></span>`:''}${ic(k.col)}<span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;margin-left:8px">${esc(k.title)}</span></div><button class="bar${k.col==='blocked'?' bl':''}" data-id="${esc(k.id)}" style="--c:${c.c};grid-column:${x}/span ${w}" title="${esc(k.title)} · ${esc(fmt(s))} a ${esc(fmt(e))}">${esc(who(k))}</button></div>`}).join('');
+  const mrw=ms.length?`<div class="gr" style="--n:${n};background:color-mix(in srgb,var(--mag) 6%,var(--card))"><div class="gl" style="color:var(--mag)">${cur==='all'?'Marcos dos projetos':'Marcos do projeto'}</div>${ms.map(m=>{const x=diff(a,pd(m.d))+2;return x>=2&&x<n+2?`<span class="msk" style="grid-column:${x}" title="${esc(m.n||'Marco')} · ${esc(fmt(m.d))}"></span>`:''}).join('')}</div>`:'';
   $('gantt').innerHTML=mrow+hrow+mrw+rows;
   const td=$('gantt').querySelector('.td');if(td&&!renderGantt.done){renderGantt.done=1;$('gantt').scrollLeft=Math.max(0,td.offsetLeft-260)}
 }
@@ -396,7 +429,7 @@ function renderGantt(){
 function renderCal(){
   $('lg2').innerHTML=legend();
   $('mtitle').textContent=MES[month.getMonth()][0].toUpperCase()+MES[month.getMonth()].slice(1)+' '+month.getFullYear();
-  const first=addD(month,-month.getDay()),t=today(),list=cards.filter(k=>match(k)&&span(k)),ms=marcos();
+  const first=addD(month,-month.getDay()),t=today(),list=sc().filter(k=>match(k)&&span(k)),ms=marcos();
   const weeks=Math.ceil((month.getDay()+new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7);
   const cells=[...Array(weeks*7)].map((_,i)=>{const d=addD(first,i),s=ymd(d);
     const items=list.filter(k=>{const [a,b]=span(k);return a<=s&&s<=b}).sort((x,y)=>(y.due===s)-(x.due===s));
@@ -436,15 +469,15 @@ const avc=s=>AV[[...s].reduce((h,c)=>h+c.charCodeAt(0),0)%AV.length];
 function renderBoard(){
   const t=today();
   $('board').innerHTML=COLS.map(col=>{
-    const list=cards.filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
+    const list=sc().filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
     const m=mini.includes(col.id);
-    const tot=cards.length,pc=String(tot?Math.round(cards.filter(k=>k.col===col.id).length/tot*100):0).padStart(2,'0');
+    const scc=sc(),tot=scc.length,pc=String(tot?Math.round(scc.filter(k=>k.col===col.id).length/tot*100):0).padStart(2,'0');
     const card=k=>{
       const late=k.due&&k.due<t&&col.id!=='done';
       const d=k.start&&k.due&&k.start!==k.due?`${esc(fmt(k.start))} – ${esc(fmt(k.due))}`:esc(fmt(k.due||k.start||''));
       const w=who(k),nf=(k.files||[]).length+(k.links||[]).length,foot=d||w||nf,img=(k.files||[]).find(isImg);
-      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="/_blob/${esc(img.id)}" alt="" loading="lazy" draggable="false">`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
-    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ibw"><span class="ib">${ic(col.id)}</span><span class="pc" title="${pc}% das tarefas do projeto">${pc}%</span></span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
+      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="/_blob/${esc(img.id)}" alt="" loading="lazy" draggable="false">`:''}${cur==='all'?`<span class="ptag" style="--p:${pcol(pidOf(k))}"><span class="pdot"></span>${esc(pname(pidOf(k)))}</span>`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
+    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ibw"><span class="ib">${ic(col.id)}</span><span class="pc" title="${pc}% das tarefas ${cur==='all'?'de todos os projetos':'do projeto'}">${pc}%</span></span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
   }).join('');
 }
 
@@ -490,13 +523,14 @@ $('alist').addEventListener('click',e=>{
 $('lbx').addEventListener('click',()=>shut('lb'));
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')shut('lb')});
 function msgFor(k,ev){
-  const p=project.nome?` do projeto ${project.nome}`:'';
+  const p=allP()[pidOf(k)]?.nome?` do projeto ${pname(pidOf(k))}`:'';
   const c=colOf(k.col).t,d=k.due?` Prazo: ${fmt(k.due)}.`:'';
   const head={nova:'você é responsável por uma nova tarefa',move:`a tarefa mudou para "${c}"`,edit:'uma tarefa sua foi atualizada',lembrete:'lembrete sobre sua tarefa'}[ev]||'atualização de tarefa';
   return `Olá, ${nm(k.ownerId).split(' ')[0]}! No Kanban TXM${p}, ${head}: "${k.title}" (${c}).${d}`;
 }
 function open(k,col){
   if(!canWrite&&!k){if(me&&!members[me])openReg();return}
+  if(!k&&!plist().length){toast(isAdmin()?'Crie um projeto primeiro, na aba Projeto.':'Ainda não há projetos neste quadro.');return}
   editing=k||null;
   $('dt').textContent=k?'Editar tarefa':'Nova tarefa';
   $('ft').value=k?.title||'';$('fd').value=k?.desc||'';const ms2=Object.entries(members).sort((x,y)=>x[1].nome.localeCompare(y[1].nome));
@@ -505,6 +539,7 @@ function open(k,col){
   const h=k?.ownerId?waHref(k.ownerId,msgFor(k,'lembrete')):'';$('fwa').hidden=!h;if(h){$('fwa').href=h;$('fwa').textContent='Avisar '+nm(k.ownerId).split(' ')[0]+' no WhatsApp'}$('fp').value=k?.due||'';$('fs').value=k?.start||'';$('fr').value=k?.pri||'';$('fc').value=k?.col||col||'todo';
   $('del').style.display=k&&canWrite&&(isAdmin()||k.createdBy===me)?'':'none';
   for(const el of $('f').elements)if(el.id!=='cancel')el.disabled=!canWrite;
+  $('fpj').innerHTML=plist().map(([id,p])=>`<option value="${esc(id)}">${esc(p.nome||'Projeto sem nome')}</option>`).join('');$('fpj').value=k?pidOf(k):(cur!=='all'?cur:plist()[0][0]);$('fpj').disabled=!!k||!canWrite;
   att=[...(k?.files||[])];links=[...(k?.links||[])];fresh=[];dropped=[];
   $('adrop').hidden=!(canWrite&&assets);$('anote').className='anote';
   $('anote').textContent=canWrite&&!assets?'Anexar arquivos não está disponível para você neste quadro. Você ainda pode adicionar links.':'Word, Excel e PowerPoint não podem ser enviados aqui: salve em PDF ou cole o link do arquivo.';
@@ -529,13 +564,13 @@ $('f').addEventListener('submit',e=>{
   let start=$('fs').value,due=$('fp').value;
   if(start&&due&&start>due)[start,due]=[due,start];
   const fo=$('fo').value,prev=editing;
-  const k={id:prev?.id||uid(),title,desc:$('fd').value.trim(),ownerId:fo.startsWith('legacy:')?'':fo,owner:fo.startsWith('legacy:')?fo.slice(7):'',start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
+  const k={id:prev?.id||uid(),pid:prev?pidOf(prev):$('fpj').value,title,desc:$('fd').value.trim(),ownerId:fo.startsWith('legacy:')?'':fo,owner:fo.startsWith('legacy:')?fo.slice(7):'',start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
   fresh=[];if(assets)for(const id of dropped)assets.delete(id).catch(()=>{});dropped=[];
   const added=k.files.length+links.length-((prev?.files||[]).length+(prev?.links||[]).length);
   const i=cards.findIndex(c=>c.id===k.id);if(i>=0)cards[i]=k;else cards.push(k);
   render();close();save(k);
   const ev=!prev?'nova':prev.col!==col?'move':'edit';
-  addLog(ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`);
+  addLog(ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`,k.pid);
   notify(k,ev,!prev||prev.ownerId!==k.ownerId?'nova':ev);
 });
 $('cancel').addEventListener('click',close);
@@ -545,7 +580,7 @@ $('del').addEventListener('click',async()=>{
   if(!editing||!db)return;const k=editing;close();
   cards=cards.filter(c=>c.id!==k.id);render();lastDel=k;
   try{await db.doc('cards/'+k.id).delete()}catch(e){status('Não foi possível excluir.');return}
-  addLog(`excluiu "${k.title}"`);
+  addLog(`excluiu "${k.title}"`,pidOf(k));
   toast('Tarefa excluída',{undo:true});
 });
 $('undo').addEventListener('click',()=>{if(lastDel){cards.push(lastDel);render();save(lastDel);addLog(`restaurou "${lastDel.title}"`);lastDel=null}$('toast').classList.remove('on')});
@@ -561,10 +596,10 @@ function notify(k,ev,kind){
   const h=waHref(k.ownerId,msgFor(k,kind));
   toast('Tarefa salva',h?{href:h,label:'Avisar '+nm(k.ownerId).split(' ')[0]+' no WhatsApp'}:{});
 }
-async function addLog(text){
+async function addLog(text,pid){
   if(!db||!me)return;
   const id=Date.now()+'-'+uid().slice(0,8);
-  try{await db.doc('log/'+id).set({ts:Date.now(),by:me,text})}catch(e){}
+  try{await db.doc('log/'+id).set({ts:Date.now(),by:me,text,pid:pid||(cur==='all'?'':cur)})}catch(e){}
 }
 $('add').addEventListener('click',()=>open(null,'todo'));
 $('q').addEventListener('input',render);
@@ -596,31 +631,51 @@ B.addEventListener('drop',e=>{
   else order=maxOrder(col)+1;
   const n={...k,col,order,updated:Date.now()};
   cards=cards.map(x=>x.id===n.id?n:x);render();save(n);
-  if(k.col!==col){addLog(`moveu "${k.title}" para ${colOf(col).t}`);notify(n,'move','move')}
+  if(k.col!==col){addLog(`moveu "${k.title}" para ${colOf(col).t}`,pidOf(k));notify(n,'move','move')}
 });
 
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(ts).toLocaleDateString('pt-BR')};
 const fmtL=s=>s?pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const stats=p=>{const t=today(),l=cards.filter(k=>pidOf(k)===p),dn=l.filter(k=>k.col==='done').length;return{tot:l.length,dn,pct:l.length?Math.round(dn/l.length*100):0,late:l.filter(k=>k.due&&k.due<t&&k.col!=='done').length,bl:l.filter(k=>k.col==='blocked').length}};
+function setCur(p){cur=p;try{localStorage.setItem('txm-proj',p)}catch(e){}renderGantt.done=0;render()}
 function renderProject(){
-  const p=project,t=today(),tot=cards.length,dn=cards.filter(k=>k.col==='done').length,late=cards.filter(k=>k.due&&k.due<t&&k.col!=='done').length,bl=cards.filter(k=>k.col==='blocked').length;
-  const pct=tot?Math.round(dn/tot*100):0;
+  const t=today(),pl=plist();
+  $('pnew').hidden=!(canWrite&&isAdmin());
+  $('plist').innerHTML=pl.length?pl.map(([id,p])=>{const st=stats(id);return `<button class="pli" style="--p:${pcol(id)}" data-p="${esc(id)}" aria-current="${cur===id}"><small>${esc(p.cliente||'Sem cliente')}</small><b>${esc(p.nome||'Projeto sem nome')}</b><div class="prog"><i style="width:${st.pct}%;background:var(--p)"></i></div><small>${st.dn} de ${st.tot} concluídas${st.late?` · <span style="color:var(--mag);font-weight:700">${st.late} atrasada${st.late>1?'s':''}</span>`:''}${p.fim?` · término ${esc(fmtL(p.fim))}`:''}</small></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${isAdmin()?'Nenhum projeto ainda. Crie o primeiro em “+ Novo projeto”.':'Ainda não há projetos neste quadro.'}</div>`;
+  const lg=log.filter(l=>cur==='all'||(l.pid||'principal')===cur).slice(0,40);
+  $('log').innerHTML=lg.length?lg.map(l=>`<li><span class="av" style="--a:${avc(nm(l.by))};margin:0;width:28px;height:28px;font-size:11px">${esc(ini(nm(l.by)))}</span><div><b>${esc(nm(l.by))}</b> ${esc(l.text)}<small>${cur==='all'&&l.pid?esc(pname(l.pid))+' · ':''}${esc(ago(l.ts))}</small></div></li>`).join(''):'<li style="color:var(--mute)">Nenhuma atividade ainda.</li>';
+  if(cur==='all'){$('pinfo').innerHTML=pl.length?`<p class="hint">Escolha um projeto acima para ver os detalhes, ou use o seletor rosa para alternar entre eles.</p>`:'';return}
+  const p=allP()[cur]||{},st=stats(cur);
   const ed=canWrite&&isAdmin()?`<button class="btn ghost" id="pedit">Editar projeto</button>`:'';
-  const left=p.fim?diff(pd(t),pd(p.fim)):null;
-  $('pinfo').innerHTML=`<div class="pcard">
+  const left=p.fim?diff(pd(t),pd(p.fim)):null,ms=marcos();
+  $('pinfo').innerHTML=`<div class="pcard" style="border-top:6px solid ${pcol(cur)}">
    <div class="phead"><div>${p.cliente?`<div class="pcl">${ic('brief')}${esc(p.cliente)}</div>`:''}<h2>${esc(p.nome||'Projeto sem nome')}</h2></div>${ed}</div>
    ${p.objetivo?`<p class="obj">${esc(p.objetivo)}</p>`:`<p class="obj" style="color:var(--mute)">${isAdmin()?'Defina o objetivo, o cliente e os prazos em “Editar projeto”.':'Os administradores ainda não descreveram o projeto.'}</p>`}
    <div class="kpis">
     <div class="kpi"><small>Início</small><b>${esc(fmtL(p.inicio))}</b></div>
     <div class="kpi"><small>Término previsto</small><b>${esc(fmtL(p.fim))}</b>${left!==null?`<small>${left>0?`faltam ${left} dias`:left===0?'é hoje':`${-left} dias atrás`}</small>`:''}</div>
-    <div class="kpi"><small>Concluídas</small><b>${dn} de ${tot}</b></div>
-    <div class="kpi"><small>Atrasadas · bloqueadas</small><b style="color:${late?'var(--mag)':'inherit'}">${late}</b> · <b>${bl}</b></div>
+    <div class="kpi"><small>Concluídas</small><b>${st.dn} de ${st.tot}</b></div>
+    <div class="kpi"><small>Atrasadas · bloqueadas</small><b style="color:${st.late?'var(--mag)':'inherit'}">${st.late}</b> · <b>${st.bl}</b></div>
    </div>
-   <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px"><span>Progresso</span><span>${pct}%</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
-   <div><h3 style="margin:0 0 10px;font-size:17px;font-weight:800">Prazos e marcos</h3>${marcos().length?`<ul class="ms">${marcos().map(m=>{const dd=diff(pd(t),pd(m.d));return `<li class="${dd<0?'past':''}"><span class="dia"></span><span>${esc(m.n||'Marco')}</span><span class="when">${esc(fmtL(m.d))} · ${dd<0?'passou':dd===0?'hoje':`em ${dd} d`}</span></li>`}).join('')}</ul>`:`<p class="hint" style="margin:0">Nenhum prazo cadastrado.</p>`}</div>
+   <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px"><span>Progresso</span><span>${st.pct}%</span></div><div class="prog"><i style="width:${st.pct}%"></i></div></div>
+   <div><h3 style="margin:0 0 10px;font-size:17px;font-weight:800">Prazos e marcos</h3>${ms.length?`<ul class="ms">${ms.map(m=>{const dd=diff(pd(t),pd(m.d));return `<li class="${dd<0?'past':''}"><span class="dia"></span><span>${esc(m.n||'Marco')}</span><span class="when">${esc(fmtL(m.d))} · ${dd<0?'passou':dd===0?'hoje':`em ${dd} d`}</span></li>`}).join('')}</ul>`:`<p class="hint" style="margin:0">Nenhum prazo cadastrado.</p>`}</div>
   </div>`;
-  const pe=$('pedit');if(pe)pe.addEventListener('click',openProj);
-  $('log').innerHTML=log.length?log.map(l=>`<li><span class="av" style="--a:${avc(nm(l.by))};margin:0;width:28px;height:28px;font-size:11px">${esc(ini(nm(l.by)))}</span><div><b>${esc(nm(l.by))}</b> ${esc(l.text)}<small>${esc(ago(l.ts))}</small></div></li>`).join(''):'<li style="color:var(--mute)">Nenhuma atividade ainda.</li>';
+  const pe=$('pedit');if(pe)pe.addEventListener('click',()=>openProj(cur));
 }
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setCur(b.dataset.p)});
+$('pnew').addEventListener('click',()=>openProj(null));
+function renderMenu(){
+  const pl=plist(),adm=canWrite&&isAdmin();
+  $('pmenu').innerHTML=(pl.length>1?`<button role="menuitemradio" data-pm="all" aria-checked="${cur==='all'}"><span class="pdot" style="--p:#1E2A38"></span><span>Todos os projetos<small>Visão em conjunto</small></span></button><hr>`:'')
+   +pl.map(([id,p])=>`<button role="menuitemradio" data-pm="${esc(id)}" aria-checked="${cur===id}"><span class="pdot" style="--p:${pcol(id)}"></span><span>${esc(p.nome||'Projeto sem nome')}${p.cliente?`<small>${esc(p.cliente)}</small>`:''}</span></button>`).join('')
+   +(adm?`<hr><button data-pm="new">${ic('plus')}<span>Novo projeto</span></button>`:'')
+   +(!pl.length&&!adm?'<p class="hint" style="margin:8px">Ainda não há projetos.</p>':'');
+}
+const menuOpen=o=>{$('pmenu').hidden=!o;$('ppill').setAttribute('aria-expanded',o)};
+$('ppill').addEventListener('click',e=>{e.stopPropagation();renderMenu();menuOpen($('pmenu').hidden)});
+$('pmenu').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;menuOpen(false);if(b.dataset.pm==='new')return openProj(null);setCur(b.dataset.pm)});
+document.addEventListener('click',e=>{if(!e.target.closest('.pwrap'))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
 function renderTeam(){
   const list=Object.entries(members).sort((a,b)=>(b[0]===roles.owner)-(a[0]===roles.owner)||!!a[1].guest-!!b[1].guest||a[1].nome.localeCompare(b[1].nome));
   $('gadd').hidden=!(canWrite&&isAdmin());
@@ -694,15 +749,28 @@ $('rw').addEventListener('input',()=>$('rw').setCustomValidity(''));
 $('re').addEventListener('input',()=>$('re').setCustomValidity(''));
 const mergeM=()=>{members={};for(const [id,g] of Object.entries(guestM))members['g:'+id]={...g,guest:true};Object.assign(members,selfM)};
 const msRow=(m={})=>{const r=document.createElement('div');r.className='row';r.style.gridTemplateColumns='minmax(0,1fr) 150px 44px';r.innerHTML=`<input placeholder="Ex.: Entrega do relatório" maxlength="80" aria-label="Nome do prazo"><input type="date" aria-label="Data"><button type="button" class="tg" aria-label="Remover prazo">✕</button>`;r.children[0].value=m.n||'';r.children[1].value=m.d||'';r.children[2].addEventListener('click',()=>r.remove());return r};
-function openProj(){const p=project;$('pn').value=p.nome||'';$('pc').value=p.cliente||'';$('po').value=p.objetivo||'';$('pi').value=p.inicio||'';$('pe').value=p.fim||'';$('pms').replaceChildren(...(p.marcos||[]).map(msRow));if(!(p.marcos||[]).length)$('pms').append(msRow());$('pov').classList.add('on');$('pn').focus()}
+let projEditing=null;
+function openProj(pid){
+  if(!isAdmin())return;
+  projEditing=pid;const p=pid?allP()[pid]||{}:{};
+  $('pt').textContent=pid?'Informações do projeto':'Novo projeto';
+  $('pn').value=pid?(p.nome||''):'';$('pc').value=p.cliente||'';$('po').value=p.objetivo||'';$('pi').value=p.inicio||'';$('pe').value=p.fim||'';
+  $('pms').replaceChildren(...(p.marcos||[]).map(msRow));if(!(p.marcos||[]).length)$('pms').append(msRow());
+  $('pov').classList.add('on');$('pn').focus();
+}
 $('pmadd').addEventListener('click',()=>$('pms').append(msRow()));
 $('pcancel').addEventListener('click',()=>shut('pov'));
 $('pov').addEventListener('click',e=>{if(e.target.id==='pov')shut('pov')});
 $('pf').addEventListener('submit',async e=>{
   e.preventDefault();if(!isAdmin())return;
-  const p={nome:$('pn').value.trim(),cliente:$('pc').value.trim(),objetivo:$('po').value.trim(),inicio:$('pi').value,fim:$('pe').value,marcos:[...$('pms').children].map(r=>({n:r.children[0].value.trim(),d:r.children[1].value})).filter(m=>m.d),by:me,ts:Date.now()};
-  try{await db.doc('project/info').set(p)}catch(err){toast('Não foi possível salvar o projeto.');return}
-  project=p;shut('pov');render();addLog('atualizou as informações do projeto');
+  const nome=$('pn').value.trim();if(!nome){$('pn').focus();return}
+  const isNew=!projEditing,pid=projEditing||uid(),old=allP()[pid]||{};
+  const p={...old,nome,cliente:$('pc').value.trim(),objetivo:$('po').value.trim(),inicio:$('pi').value,fim:$('pe').value,marcos:[...$('pms').children].map(r=>({n:r.children[0].value.trim(),d:r.children[1].value})).filter(m=>m.d),by:me,ts:Date.now()};
+  if(isNew)p.cor=PCOL[plist().length%PCOL.length];
+  try{await db.doc(pid==='principal'?'project/info':'projects/'+pid).set(p)}catch(err){toast('Não foi possível salvar o projeto.');return}
+  if(pid==='principal')legacy=p;else projects[pid]=p;
+  shut('pov');addLog(isNew?'criou o projeto':'atualizou as informações do projeto',pid);
+  if(isNew){setCur(pid);location.hash='#projeto'}else render();
 });
 function refreshWrite(){canWrite=!!(db&&me&&members[me]);}
 
@@ -724,7 +792,8 @@ const timer=setTimeout(()=>status('O quadro compartilhado não respondeu. Recarr
     },()=>{});
     db.collection('guests').onSnapshot(snap=>{guestM={};for(const d of snap.docs){const g=d.data();if(g&&g.nome)guestM[d.id]=g}mergeM();render()},()=>{});
     db.doc('roles/main').onSnapshot(snap=>{roles=snap.exists?{admins:[],...snap.data()}:{owner:null,admins:[]};render()},()=>{});
-    db.doc('project/info').onSnapshot(snap=>{project=snap.exists?snap.data():{};render()},()=>{});
+    db.doc('project/info').onSnapshot(snap=>{legacy=snap.exists?snap.data():null;render()},()=>{});
+    db.collection('projects').onSnapshot(snap=>{projects={};for(const d of snap.docs){const v=d.data();if(v&&v.nome)projects[d.id]=v}render()},()=>{});
     db.collection('log').orderBy('ts','desc').limit(40).onSnapshot(snap=>{log=snap.docs.map(d=>d.data());if(view==='projeto')render()},()=>{});
     db.collection('cards').onSnapshot(snap=>{
       clearTimeout(timer);
