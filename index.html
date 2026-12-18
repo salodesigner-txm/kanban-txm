@@ -43,6 +43,27 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 #q{background:transparent;border:0;outline:0;padding:10px 0;width:220px;font-size:16px;color:var(--ink)}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
 .ppill{background:#E23E7A;color:#fff;text-decoration:none;max-width:320px;box-shadow:0 6px 16px -6px #E23E7A99}.ppill:hover{background:#C9306A}.ppill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwrap{position:relative}
+.pmenu{position:absolute;top:calc(100% + 8px);left:0;z-index:15;min-width:280px;max-width:min(360px,90vw);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -12px #1E2A3855;padding:8px;display:flex;flex-direction:column;gap:2px}
+.pmenu[hidden]{display:none}
+.pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;min-height:44px}
+.pmenu button:hover,.pmenu button[aria-checked=true]{background:var(--bg)}
+.pmenu button[aria-checked=true]{color:#E23E7A}
+.pmenu small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.pmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.pdot{width:12px;height:12px;border-radius:4px;background:var(--p);flex:none;display:inline-block}
+.ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--p);align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptag .pdot{width:9px;height:9px;border-radius:3px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.pli{border:1.5px solid var(--line);border-left:6px solid var(--p);background:var(--card);border-radius:18px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.pli:hover{border-color:var(--p)}.pli[aria-current=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+.pli b{font-size:17px;line-height:1.2}.pli small{color:var(--mute);font-size:13px}
+.pli .prog{height:8px}
+.gbox{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.gbox[hidden]{display:none}
+.gbox h3{margin:0;font-size:18px;font-weight:800}
+.glist{display:flex;flex-wrap:wrap;gap:8px}.glist span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
+.glist button{border:0;background:transparent;cursor:pointer;width:28px;height:28px;border-radius:50%;color:var(--mute)}
 .pri{background:#3B4FE0;color:#fff;box-shadow:0 6px 16px -6px #3B4FE099}.pri:hover{background:#2F41C4}
 .ghost{background:transparent;border:1.5px solid var(--line)}
 .danger{background:transparent;color:var(--mag);border:1.5px solid var(--mag)}
@@ -64,7 +85,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
       <label class="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar tarefa ou pessoa" aria-label="Buscar"></label>
       <button class="btn ghost" id="logout" hidden title="Sair da conta">Sair</button>
       <button class="btn pri" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button>
-      <a class="btn ppill" id="ppill" href="#projeto" title="Ver informações do projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projeto sem nome</span></a>
+      <div class="pwrap"><button type="button" class="btn ppill" id="ppill" aria-haspopup="true" aria-expanded="false" title="Trocar de projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projetos</span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button><div class="pmenu" id="pmenu" role="menu" hidden></div></div>
     </div>
     <div id="status">Carregando quadro…</div>
   </div>
@@ -203,14 +224,15 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
   </section>
   <section class="view" id="v-projeto" hidden>
     <div class="pgrid">
-      <div class="pmain" id="pinfo"></div>
+      <div class="pmain"><div class="vh"><h2>Projetos</h2><div class="nav"><button class="btn pri" id="pnew" hidden>+ Novo projeto</button></div></div><div class="plist" id="plist"></div><div id="pinfo"></div></div>
       <aside class="feed"><h3>Atividades recentes</h3><ol id="log"></ol></aside>
     </div>
   </section>
   <section class="view" id="v-equipe" hidden>
     <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Adicionar participante</button></div></div>
-    <p class="hint">Administradores podem cadastrar participantes direto aqui, para atribuir tarefas e avisar pelo WhatsApp. O e-mail cadastrado é a chave de acesso: envie o endereço deste quadro para a pessoa, e ela entra criando uma conta com esse mesmo e-mail. Remover alguém daqui corta o acesso dela. Só o dono pode tornar alguém administrador.</p>
+    <p class="hint" id="thint"></p>
     <div class="team" id="team"></div>
+    <div class="gbox" id="gbox" hidden><h3>Gestores</h3><p class="hint" style="margin:0">Gestores veem todos os projetos, criam projetos e administram qualquer um deles. Só o dono nomeia gestores.</p><div class="glist" id="glist"></div><form class="lrow" id="gform" novalidate><input id="gemail" type="email" placeholder="E-mail do novo gestor" aria-label="E-mail do gestor"><button class="btn ghost sm" type="submit">Adicionar gestor</button></form><p class="ferr" id="gerr"></p></div>
   </section>
 </main>
 
@@ -254,6 +276,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="f">
     <h2 id="dt">Nova tarefa</h2>
+    <label id="fpjl">Projeto<select id="fpj"></select></label>
     <label>Título<input id="ft" required maxlength="140"></label>
     <label>Descrição<textarea id="fd" maxlength="2000"></textarea></label>
     <div class="row">
@@ -314,6 +337,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
     <p class="hint" style="margin:0" id="rh">Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.</p>
     <label>Nome<input id="rn" required maxlength="80" autocomplete="name"></label>
     <label>E-mail<input id="re" type="email" required maxlength="120" autocomplete="email"></label>
+    <label id="rrolel">Papel no projeto<select id="rrole"><option value="member">Participante</option><option value="admin">Administrador do projeto</option></select></label>
     <label>WhatsApp (com DDD)<input id="rw" type="tel" required maxlength="25" placeholder="(48) 99999-9999" autocomplete="tel"></label>
     <label class="sw"><input type="checkbox" id="rc" required><span id="rct">Concordo em compartilhar esses contatos com a equipe do projeto.</span></label>
     <div class="acts">
@@ -357,14 +381,24 @@ const PRI={alta:'Alta',media:'Média',baixa:'Baixa'};
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cards=[],db=null,editing=null,dragId=null,lastDel=null,toastT=null,canWrite=false;
-let selfM={},guestM={},regMode='self';
-let me=null,isOwn=false,members={},membersReady=false,roles={owner:null,admins:[]},project={},log=[],regAsked=false;
-const isAdmin=()=>isOwn||(me&&(roles.admins||[]).includes(me));
-const who=k=>(k.ownerId&&members[k.ownerId]?.nome)||k.owner||'';
-const nm=id=>members[id]?.nome||'Alguém';
+let projects={},access=[],gestores=new Set(),profiles={},cur='all',regMode='self',isGestor=false;
+let me=null,isOwn=false,members={},project={},log=[],regAsked=false;
+const PCOL=['#3B4FE0','#E23E7A','#0B7A6E','#C46A12','#7A5AB8','#2B8BC6','#5B6673','#B8860B'];
+const plist=()=>Object.entries(projects).sort((a,b)=>(a[1].nome||'').localeCompare(b[1].nome||''));
+const pcol=p=>projects[p]?.cor||PCOL[Math.max(0,plist().findIndex(([id])=>id===p))%PCOL.length];
+const pname=p=>projects[p]?.nome||'Projeto sem nome';
+const myRole=p=>isGestor?'admin':access.find(a=>a.pid===p&&a.email===myEmail)?.role||null;
+const canAdmin=p=>!!p&&myRole(p)==='admin';
+const inScope=k=>cur==='all'||k.pid===cur;
+const sc=()=>cards.filter(inScope);
+const isAdmin=()=>cur==='all'?isGestor:canAdmin(cur);
+const person=em=>{em=(em||'').toLowerCase();const pr=profiles[em];const ac=access.find(a=>a.email===em&&a.nome);return{email:em,nome:pr?.nome||ac?.nome||em,wa:pr?.wa||ac?.wa||'',uid:pr?.uid||null,joined:!!pr}};
+const who=k=>k.resp?person(k.resp).nome:(k.owner||'');
+const nm=x=>{const p=Object.values(profiles).find(v=>v.uid===x);return p?.nome||(x&&x.includes('@')?person(x).nome:'Alguém')};
+const peopleOf=p=>[...new Set(access.filter(a=>a.pid===p).map(a=>a.email))];
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 const waNum=w=>{let d=String(w||'').replace(/\D/g,'');if(d.length>=10&&d.length<=11)d='55'+d;return d.length>=12?d:''};
-const waHref=(id,text)=>{const n=waNum(members[id]?.wa);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(text):''};
+const waHref=(em,text)=>{const n=waNum(person(em).wa);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(text):''};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-');return d+'/'+m};
 $('fc').innerHTML=COLS.map(c=>`<option value="${c.id}">${c.t}</option>`).join('');
@@ -380,13 +414,13 @@ const span=k=>{const s=k.start||k.due,e=k.due||k.start;if(!s)return null;return 
 const match=k=>{const q=$('q').value.trim().toLowerCase();return !q||(k.title+' '+who(k)+' '+(k.desc||'')).toLowerCase().includes(q)};
 const legend=()=>COLS.map(c=>`<span style="--c:${c.c}">${ic(c.id)}${c.t}</span>`).join('');
 const VIEWS=['quadro','gantt','calendario','projeto','equipe'];
-const marcos=()=>(project.marcos||[]).filter(m=>m&&m.d).sort((a,b)=>a.d.localeCompare(b.d));
+const marcos=()=>Object.entries(projects).filter(([id])=>cur==='all'||id===cur).flatMap(([id,p])=>(p.marcos||[]).filter(m=>m&&m.d).map(m=>({...m,pid:id,n:cur==='all'?(p.nome||'Projeto')+': '+(m.n||'Marco'):m.n}))).sort((a,b)=>a.d.localeCompare(b.d));
 let view='quadro',month=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
 
 function render(){
   for(const v of VIEWS)$('v-'+v).hidden=v!==view;
-  $('ppn').textContent=project.nome||'Projeto sem nome';$('ppill').title=project.cliente?project.nome+' · '+project.cliente:'Ver informações do projeto';
-  $('pname').textContent=project.nome?project.nome+(project.cliente?' · '+project.cliente:''):'Quadro da equipe';
+  project=cur==='all'?{}:(projects[cur]||{});
+  $('ppn').textContent=cur==='all'?(plist().length?'Todos os projetos':'Nenhum projeto'):pname(cur);
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(view==='gantt')return renderGantt();
   if(view==='calendario')return renderCal();
@@ -397,7 +431,7 @@ function render(){
 
 function renderGantt(){
   $('lg1').innerHTML=legend();
-  const all=cards.filter(match),dated=all.filter(span).sort((a,b)=>span(a)[0].localeCompare(span(b)[0])||(a.order||0)-(b.order||0));
+  const all=sc().filter(match),dated=all.filter(span).sort((a,b)=>span(a)[0].localeCompare(span(b)[0])||(a.order||0)-(b.order||0));
   const und=all.length-dated.length;
   $('gnote').textContent=und?`${und} tarefa${und>1?'s':''} sem data de início ou prazo não aparece${und>1?'m':''} no cronograma.`:'';
   const ms=marcos();
@@ -411,8 +445,8 @@ function renderGantt(){
   const mrow=`<div class="gr" style="--n:${n};min-height:28px;border-bottom:0"><div class="gl"></div>${months.map(([i,d],j)=>{const end=j+1<months.length?months[j+1][0]:n;return `<div class="gm" style="grid-column:${i+2}/${end+2}">${MES[d.getMonth()]} ${d.getFullYear()}</div>`}).join('')}</div>`;
   const hrow=`<div class="gr" style="--n:${n}"><div class="gl">Tarefa</div>${days.map(d=>`<div class="gh${d.getDay()%6===0?' we':''}${ymd(d)===t?' td':''}">${WD[d.getDay()][0]}<br>${d.getDate()}</div>`).join('')}</div>`;
   const rows=dated.map(k=>{const [s,e]=span(k),c=colOf(k.col),x=diff(a,pd(s))+2,w=diff(pd(s),pd(e))+1;
-    return `<div class="gr" style="--n:${n}"><div class="gl" title="${esc(k.title)}" style="color:${c.c}">${ic(k.col)}<span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;margin-left:8px">${esc(k.title)}</span></div><button class="bar${k.col==='blocked'?' bl':''}" data-id="${esc(k.id)}" style="--c:${c.c};grid-column:${x}/span ${w}" title="${esc(k.title)} · ${esc(fmt(s))} a ${esc(fmt(e))}">${esc(who(k))}</button></div>`}).join('');
-  const mrw=ms.length?`<div class="gr" style="--n:${n};background:color-mix(in srgb,var(--mag) 6%,var(--card))"><div class="gl" style="color:var(--mag)">Marcos do projeto</div>${ms.map(m=>{const x=diff(a,pd(m.d))+2;return x>=2&&x<n+2?`<span class="msk" style="grid-column:${x}" title="${esc(m.n||'Marco')} · ${esc(fmt(m.d))}"></span>`:''}).join('')}</div>`:'';
+    return `<div class="gr" style="--n:${n}"><div class="gl" title="${esc((cur==='all'?pname(k.pid)+' · ':'')+k.title)}" style="color:${c.c}">${cur==='all'?`<span class="pdot" style="--p:${pcol(k.pid)};margin-right:8px"></span>`:''}${ic(k.col)}<span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;margin-left:8px">${esc(k.title)}</span></div><button class="bar${k.col==='blocked'?' bl':''}" data-id="${esc(k.id)}" style="--c:${c.c};grid-column:${x}/span ${w}" title="${esc(k.title)} · ${esc(fmt(s))} a ${esc(fmt(e))}">${esc(who(k))}</button></div>`}).join('');
+  const mrw=ms.length?`<div class="gr" style="--n:${n};background:color-mix(in srgb,var(--mag) 6%,var(--card))"><div class="gl" style="color:var(--mag)">${cur==='all'?'Marcos dos projetos':'Marcos do projeto'}</div>${ms.map(m=>{const x=diff(a,pd(m.d))+2;return x>=2&&x<n+2?`<span class="msk" style="grid-column:${x}" title="${esc(m.n||'Marco')} · ${esc(fmt(m.d))}"></span>`:''}).join('')}</div>`:'';
   $('gantt').innerHTML=mrow+hrow+mrw+rows;
   const td=$('gantt').querySelector('.td');if(td&&!renderGantt.done){renderGantt.done=1;$('gantt').scrollLeft=Math.max(0,td.offsetLeft-260)}
 }
@@ -420,7 +454,7 @@ function renderGantt(){
 function renderCal(){
   $('lg2').innerHTML=legend();
   $('mtitle').textContent=MES[month.getMonth()][0].toUpperCase()+MES[month.getMonth()].slice(1)+' '+month.getFullYear();
-  const first=addD(month,-month.getDay()),t=today(),list=cards.filter(k=>match(k)&&span(k)),ms=marcos();
+  const first=addD(month,-month.getDay()),t=today(),list=sc().filter(k=>match(k)&&span(k)),ms=marcos();
   const weeks=Math.ceil((month.getDay()+new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7);
   const cells=[...Array(weeks*7)].map((_,i)=>{const d=addD(first,i),s=ymd(d);
     const items=list.filter(k=>{const [a,b]=span(k);return a<=s&&s<=b}).sort((x,y)=>(y.due===s)-(x.due===s));
@@ -460,15 +494,15 @@ const avc=s=>AV[[...s].reduce((h,c)=>h+c.charCodeAt(0),0)%AV.length];
 function renderBoard(){
   const t=today();
   $('board').innerHTML=COLS.map(col=>{
-    const list=cards.filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
+    const list=sc().filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
     const m=mini.includes(col.id);
-    const tot=cards.length,pc=String(tot?Math.round(cards.filter(k=>k.col===col.id).length/tot*100):0).padStart(2,'0');
+    const scc=sc(),tot=scc.length,pc=String(tot?Math.round(scc.filter(k=>k.col===col.id).length/tot*100):0).padStart(2,'0');
     const card=k=>{
       const late=k.due&&k.due<t&&col.id!=='done';
       const d=k.start&&k.due&&k.start!==k.due?`${esc(fmt(k.start))} – ${esc(fmt(k.due))}`:esc(fmt(k.due||k.start||''));
       const w=who(k),nf=(k.files||[]).length+(k.links||[]).length,foot=d||w||nf,img=(k.files||[]).find(isImg);
-      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="${esc(blob(img.id))}" alt="" loading="lazy" draggable="false">`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
-    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ibw"><span class="ib">${ic(col.id)}</span><span class="pc" title="${pc}% das tarefas do projeto">${pc}%</span></span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
+      return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="${esc(blob(img.id))}" alt="" loading="lazy" draggable="false">`:''}${cur==='all'?`<span class="ptag" style="--p:${pcol(k.pid)}"><span class="pdot"></span>${esc(pname(k.pid))}</span>`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
+    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ibw"><span class="ib">${ic(col.id)}</span><span class="pc" title="${pc}% das tarefas ${cur==='all'?'de todos os projetos':'do projeto'}">${pc}%</span></span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
   }).join('');
 }
 
@@ -485,7 +519,7 @@ async function uploadFiles(list){
   for(const f of list){
     if(f.size>50*1048576){note(`"${f.name}" passa de 50 MB.`);continue}
     const tmp={up:true,name:f.name};att.push(tmp);renderAtt();
-    try{const r=await assets.upload(f);Object.assign(tmp,{up:false,id:r.id,name:f.name,type:r.contentType||f.type,size:r.sizeBytes||f.size});fresh.push(r.id)}
+    try{const r=await assets.upload(f);Object.assign(tmp,{up:false,id:r.id,name:f.name,type:r.contentType||f.type,size:r.sizeBytes||f.size});fresh.push(r.id);$('fpj').disabled=true}
     catch(e){att=att.filter(x=>x!==tmp);note(e?.code==='unsupported_type'&&e.message?e.message:`Não foi possível enviar "${f.name}".`)}
     renderAtt();
   }
@@ -513,21 +547,28 @@ $('alist').addEventListener('click',e=>{
 $('lbx').addEventListener('click',()=>shut('lb'));
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')shut('lb')});
 function msgFor(k,ev){
-  const p=project.nome?` do projeto ${project.nome}`:'';
+  const p=projects[k.pid]?.nome?` do projeto ${projects[k.pid].nome}`:'';
   const c=colOf(k.col).t,d=k.due?` Prazo: ${fmt(k.due)}.`:'';
   const head={nova:'você é responsável por uma nova tarefa',move:`a tarefa mudou para "${c}"`,edit:'uma tarefa sua foi atualizada',lembrete:'lembrete sobre sua tarefa'}[ev]||'atualização de tarefa';
-  return `Olá, ${nm(k.ownerId).split(' ')[0]}! No Kanban TXM${p}, ${head}: "${k.title}" (${c}).${d}`;
+  return `Olá, ${person(k.resp).nome.split(' ')[0]}! No Kanban TXM${p}, ${head}: "${k.title}" (${c}).${d}`;
+}
+function fillResp(pj,k){
+  const ems=peopleOf(pj).map(person).sort((a,b)=>a.nome.localeCompare(b.nome));
+  $('fo').innerHTML='<option value="">Sem responsável</option>'+ems.map(p=>`<option value="${esc(p.email)}">${esc(p.nome)}</option>`).join('')+(k?.resp&&!ems.some(p=>p.email===k.resp)?`<option value="${esc(k.resp)}">${esc(person(k.resp).nome)} (fora do projeto)</option>`:'');
+  $('fo').value=k?.resp||'';
 }
 function open(k,col){
-  if(!canWrite&&!k){if(me&&!members[me])openReg();return}
+  if(!canWrite&&!k){if(me&&!members[me])openReg('self');return}
+  if(!k&&!plist().length){toast(isGestor?'Crie um projeto primeiro, na aba Projeto.':'Você ainda não participa de nenhum projeto.');return}
   editing=k||null;
   $('dt').textContent=k?'Editar tarefa':'Nova tarefa';
-  $('ft').value=k?.title||'';$('fd').value=k?.desc||'';const ms2=Object.entries(members).sort((x,y)=>x[1].nome.localeCompare(y[1].nome));
-  $('fo').innerHTML='<option value="">Sem responsável</option>'+ms2.map(([id,m])=>`<option value="${esc(id)}">${esc(m.nome)}</option>`).join('')+(k&&!k.ownerId&&k.owner?`<option value="legacy:${esc(k.owner)}">${esc(k.owner)} (sem cadastro)</option>`:'');
-  $('fo').value=k?.ownerId||(k?.owner?'legacy:'+k.owner:'');
-  const h=k?.ownerId?waHref(k.ownerId,msgFor(k,'lembrete')):'';$('fwa').hidden=!h;if(h){$('fwa').href=h;$('fwa').textContent='Avisar '+nm(k.ownerId).split(' ')[0]+' no WhatsApp'}$('fp').value=k?.due||'';$('fs').value=k?.start||'';$('fr').value=k?.pri||'';$('fc').value=k?.col||col||'todo';
-  $('del').style.display=k&&canWrite&&(isAdmin()||k.createdBy===me)?'':'none';
+  $('ft').value=k?.title||'';$('fd').value=k?.desc||'';const pj=k?.pid||(cur!=='all'?cur:plist()[0][0]);
+  $('fpj').innerHTML=plist().map(([id,p])=>`<option value="${esc(id)}">${esc(p.nome||'Projeto sem nome')}</option>`).join('');$('fpj').value=pj;
+  fillResp(pj,k);
+  const h=k?.resp&&k.resp!==myEmail?waHref(k.resp,msgFor(k,'lembrete')):'';$('fwa').hidden=!h;if(h){$('fwa').href=h;$('fwa').textContent='Avisar '+person(k.resp).nome.split(' ')[0]+' no WhatsApp'}
+  $('del').style.display=k&&canWrite&&(canAdmin(k.pid)||k.createdBy===me)?'':'none';
   for(const el of $('f').elements)if(el.id!=='cancel')el.disabled=!canWrite;
+  $('fpj').disabled=!!k||!canWrite;
   att=[...(k?.files||[])];links=[...(k?.links||[])];fresh=[];dropped=[];
   $('adrop').hidden=!(canWrite&&assets);$('anote').className='anote';
   $('anote').textContent=canWrite&&!assets?'Anexar arquivos não está disponível agora. Você ainda pode adicionar links.':'Arquivos de até 50 MB. Para arquivos maiores, cole o link.';
@@ -540,7 +581,7 @@ const shut=id=>$(id).classList.remove('on');
 async function save(k){
   if(!db){status('Sem conexão com o quadro compartilhado.');return}
   const {id,...data}=k;
-  try{await db.doc('cards/'+id).set(data)}catch(e){status(e?.code==='not_granted'||e?.code==='permission-denied'?'Você tem acesso só de leitura.':'Não foi possível salvar. Tente de novo.')}
+  try{await put('cards',id,k.pid,data)}catch(e){toast('Não foi possível salvar a tarefa: '+(e.message||''))}
 }
 const maxOrder=col=>Math.max(0,...cards.filter(k=>k.col===col).map(k=>k.order||0));
 const status=m=>{$('status').textContent=m};
@@ -551,15 +592,15 @@ $('f').addEventListener('submit',e=>{
   const col=$('fc').value;
   let start=$('fs').value,due=$('fp').value;
   if(start&&due&&start>due)[start,due]=[due,start];
-  const fo=$('fo').value,prev=editing;
-  const k={id:prev?.id||uid(),title,desc:$('fd').value.trim(),ownerId:fo.startsWith('legacy:')?'':fo,owner:fo.startsWith('legacy:')?fo.slice(7):'',start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
+  const prev=editing,pj=prev?.pid||$('fpj').value;
+  const k={id:prev?.id||uid(),pid:pj,title,desc:$('fd').value.trim(),resp:$('fo').value,start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
   fresh=[];if(assets)for(const id of dropped)assets.delete(id).catch(()=>{});dropped=[];
   const added=k.files.length+links.length-((prev?.files||[]).length+(prev?.links||[]).length);
   const i=cards.findIndex(c=>c.id===k.id);if(i>=0)cards[i]=k;else cards.push(k);
   render();close();save(k);
   const ev=!prev?'nova':prev.col!==col?'move':'edit';
-  addLog(ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`);
-  notify(k,ev,!prev||prev.ownerId!==k.ownerId?'nova':ev);
+  addLog(pj,ev==='nova'?`criou "${title}" em ${colOf(col).t}`:ev==='move'?`moveu "${title}" para ${colOf(col).t}`:added>0?`anexou ${added} arquivo${added>1?'s':''} em "${title}"`:`editou "${title}"`);
+  notify(k,ev,!prev||prev.resp!==k.resp?'nova':ev);
 });
 $('cancel').addEventListener('click',close);
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
@@ -567,11 +608,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lb').classLis
 $('del').addEventListener('click',async()=>{
   if(!editing||!db)return;const k=editing;close();
   cards=cards.filter(c=>c.id!==k.id);render();lastDel=k;
-  try{await db.doc('cards/'+k.id).delete()}catch(e){status('Não foi possível excluir.');return}
-  addLog(`excluiu "${k.title}"`);
+  try{await del('cards',k.id)}catch(e){toast('Não foi possível excluir.');return}
+  addLog(k.pid,`excluiu "${k.title}"`);
   toast('Tarefa excluída',{undo:true});
 });
-$('undo').addEventListener('click',()=>{if(lastDel){cards.push(lastDel);render();save(lastDel);addLog(`restaurou "${lastDel.title}"`);lastDel=null}$('toast').classList.remove('on')});
+$('undo').addEventListener('click',()=>{if(lastDel){cards.push(lastDel);render();save(lastDel);addLog(lastDel.pid,`restaurou "${lastDel.title}"`);lastDel=null}$('toast').classList.remove('on')});
 $('tx').addEventListener('click',()=>$('toast').classList.remove('on'));
 $('tlink').addEventListener('click',()=>setTimeout(()=>$('toast').classList.remove('on'),300));
 function toast(msg,o={}){
@@ -580,16 +621,16 @@ function toast(msg,o={}){
   $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),o.href?12000:6000);
 }
 function notify(k,ev,kind){
-  if(!k.ownerId||k.ownerId===me){toast('Tarefa salva');return}
-  const h=waHref(k.ownerId,msgFor(k,kind));
-  toast('Tarefa salva',h?{href:h,label:'Avisar '+nm(k.ownerId).split(' ')[0]+' no WhatsApp'}:{});
+  if(!k.resp||k.resp===myEmail){toast('Tarefa salva');return}
+  const h=waHref(k.resp,msgFor(k,kind));
+  toast('Tarefa salva',h?{href:h,label:'Avisar '+person(k.resp).nome.split(' ')[0]+' no WhatsApp'}:{});
 }
-async function addLog(text){
-  if(!db||!me)return;
-  const id=Date.now()+'-'+uid().slice(0,8);
-  try{await db.doc('log/'+id).set({ts:Date.now(),by:me,text})}catch(e){}
+async function addLog(pid,text){
+  if(!db||!me||!pid)return;
+  try{await put('log',Date.now()+'-'+uid().slice(0,8),pid,{ts:Date.now(),by:me,text})}catch(e){}
 }
 $('add').addEventListener('click',()=>open(null,'todo'));
+$('fpj').addEventListener('change',()=>fillResp($('fpj').value,null));
 $('q').addEventListener('input',render);
 
 for(const id of ['gantt','cal'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(cards.find(c=>c.id===b.dataset.id))});
@@ -619,119 +660,176 @@ B.addEventListener('drop',e=>{
   else order=maxOrder(col)+1;
   const n={...k,col,order,updated:Date.now()};
   cards=cards.map(x=>x.id===n.id?n:x);render();save(n);
-  if(k.col!==col){addLog(`moveu "${k.title}" para ${colOf(col).t}`);notify(n,'move','move')}
+  if(k.col!==col){addLog(k.pid,`moveu "${k.title}" para ${colOf(col).t}`);notify(n,'move','move')}
 });
 
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(ts).toLocaleDateString('pt-BR')};
 const fmtL=s=>s?pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const stats=p=>{const t=today(),l=cards.filter(k=>k.pid===p),dn=l.filter(k=>k.col==='done').length;return{tot:l.length,dn,pct:l.length?Math.round(dn/l.length*100):0,late:l.filter(k=>k.due&&k.due<t&&k.col!=='done').length,bl:l.filter(k=>k.col==='blocked').length}};
+
+// ---------- Projeto ----------
+function setCur(p){cur=p;try{localStorage.setItem('txm-proj',p)}catch(e){}renderGantt.done=0;render()}
 function renderProject(){
-  const p=project,t=today(),tot=cards.length,dn=cards.filter(k=>k.col==='done').length,late=cards.filter(k=>k.due&&k.due<t&&k.col!=='done').length,bl=cards.filter(k=>k.col==='blocked').length;
-  const pct=tot?Math.round(dn/tot*100):0;
-  const ed=canWrite&&isAdmin()?`<button class="btn ghost" id="pedit">Editar projeto</button>`:'';
-  const left=p.fim?diff(pd(t),pd(p.fim)):null;
-  $('pinfo').innerHTML=`<div class="pcard">
+  const t=today(),pl=plist();
+  $('pnew').hidden=!isGestor;
+  $('plist').innerHTML=pl.length?pl.map(([id,p])=>{const st=stats(id),r=myRole(id);return `<button class="pli" style="--p:${pcol(id)}" data-p="${esc(id)}" aria-current="${cur===id}"><small>${esc(p.cliente||'Sem cliente')}${isGestor&&!access.some(a=>a.pid===id&&a.email===myEmail)?' · você vê como gestor':r==='admin'?' · você administra':''}</small><b>${esc(p.nome||'Projeto sem nome')}</b><div class="prog"><i style="width:${st.pct}%;background:var(--p)"></i></div><small>${st.dn} de ${st.tot} concluídas${st.late?` · <span style="color:var(--mag);font-weight:700">${st.late} atrasada${st.late>1?'s':''}</span>`:''}${p.fim?` · término ${esc(fmtL(p.fim))}`:''}</small></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${isGestor?'Nenhum projeto ainda. Crie o primeiro em “+ Novo projeto”.':'Você ainda não participa de nenhum projeto.'}</div>`;
+  const lg=log.filter(l=>cur==='all'||l.pid===cur).slice(0,40);
+  $('log').innerHTML=lg.length?lg.map(l=>`<li><span class="av" style="--a:${avc(nm(l.by))};margin:0;width:28px;height:28px;font-size:11px">${esc(ini(nm(l.by)))}</span><div><b>${esc(nm(l.by))}</b> ${esc(l.text)}<small>${cur==='all'?esc(pname(l.pid))+' · ':''}${esc(ago(l.ts))}</small></div></li>`).join(''):'<li style="color:var(--mute)">Nenhuma atividade ainda.</li>';
+  if(cur==='all'){$('pinfo').innerHTML=pl.length?`<p class="hint">Escolha um projeto acima para ver os detalhes, ou use o seletor rosa para alternar entre eles.</p>`:'';return}
+  const p=projects[cur]||{},st=stats(cur);
+  const ed=canWrite&&canAdmin(cur)?`<button class="btn ghost" id="pedit">Editar projeto</button>`:'';
+  const left=p.fim?diff(pd(t),pd(p.fim)):null,ms=marcos();
+  $('pinfo').innerHTML=`<div class="pcard" style="border-top:6px solid ${pcol(cur)}">
    <div class="phead"><div>${p.cliente?`<div class="pcl">${ic('brief')}${esc(p.cliente)}</div>`:''}<h2>${esc(p.nome||'Projeto sem nome')}</h2></div>${ed}</div>
-   ${p.objetivo?`<p class="obj">${esc(p.objetivo)}</p>`:`<p class="obj" style="color:var(--mute)">${isAdmin()?'Defina o objetivo, o cliente e os prazos em “Editar projeto”.':'Os administradores ainda não descreveram o projeto.'}</p>`}
+   ${p.objetivo?`<p class="obj">${esc(p.objetivo)}</p>`:`<p class="obj" style="color:var(--mute)">${canAdmin(cur)?'Defina o objetivo, o cliente e os prazos em “Editar projeto”.':'Os administradores ainda não descreveram o projeto.'}</p>`}
    <div class="kpis">
     <div class="kpi"><small>Início</small><b>${esc(fmtL(p.inicio))}</b></div>
     <div class="kpi"><small>Término previsto</small><b>${esc(fmtL(p.fim))}</b>${left!==null?`<small>${left>0?`faltam ${left} dias`:left===0?'é hoje':`${-left} dias atrás`}</small>`:''}</div>
-    <div class="kpi"><small>Concluídas</small><b>${dn} de ${tot}</b></div>
-    <div class="kpi"><small>Atrasadas · bloqueadas</small><b style="color:${late?'var(--mag)':'inherit'}">${late}</b> · <b>${bl}</b></div>
+    <div class="kpi"><small>Concluídas</small><b>${st.dn} de ${st.tot}</b></div>
+    <div class="kpi"><small>Atrasadas · bloqueadas</small><b style="color:${st.late?'var(--mag)':'inherit'}">${st.late}</b> · <b>${st.bl}</b></div>
    </div>
-   <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px"><span>Progresso</span><span>${pct}%</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
-   <div><h3 style="margin:0 0 10px;font-size:17px;font-weight:800">Prazos e marcos</h3>${marcos().length?`<ul class="ms">${marcos().map(m=>{const dd=diff(pd(t),pd(m.d));return `<li class="${dd<0?'past':''}"><span class="dia"></span><span>${esc(m.n||'Marco')}</span><span class="when">${esc(fmtL(m.d))} · ${dd<0?'passou':dd===0?'hoje':`em ${dd} d`}</span></li>`}).join('')}</ul>`:`<p class="hint" style="margin:0">Nenhum prazo cadastrado.</p>`}</div>
+   <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px"><span>Progresso</span><span>${st.pct}%</span></div><div class="prog"><i style="width:${st.pct}%"></i></div></div>
+   <div><h3 style="margin:0 0 10px;font-size:17px;font-weight:800">Prazos e marcos</h3>${ms.length?`<ul class="ms">${ms.map(m=>{const dd=diff(pd(t),pd(m.d));return `<li class="${dd<0?'past':''}"><span class="dia"></span><span>${esc(m.n||'Marco')}</span><span class="when">${esc(fmtL(m.d))} · ${dd<0?'passou':dd===0?'hoje':`em ${dd} d`}</span></li>`}).join('')}</ul>`:`<p class="hint" style="margin:0">Nenhum prazo cadastrado.</p>`}</div>
   </div>`;
-  const pe=$('pedit');if(pe)pe.addEventListener('click',openProj);
-  $('log').innerHTML=log.length?log.map(l=>`<li><span class="av" style="--a:${avc(nm(l.by))};margin:0;width:28px;height:28px;font-size:11px">${esc(ini(nm(l.by)))}</span><div><b>${esc(nm(l.by))}</b> ${esc(l.text)}<small>${esc(ago(l.ts))}</small></div></li>`).join(''):'<li style="color:var(--mute)">Nenhuma atividade ainda.</li>';
+  const pe=$('pedit');if(pe)pe.addEventListener('click',()=>openProj(cur));
 }
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setCur(b.dataset.p)});
+$('pnew').addEventListener('click',()=>openProj(null));
+
+// ---------- Seletor de projeto (oblongo rosa) ----------
+function renderMenu(){
+  const pl=plist();
+  $('pmenu').innerHTML=(pl.length>1||isGestor?`<button role="menuitemradio" data-pm="all" aria-checked="${cur==='all'}"><span class="pdot" style="--p:#1E2A38"></span><span>Todos os projetos<small>Visão em conjunto</small></span></button><hr>`:'')
+   +pl.map(([id,p])=>`<button role="menuitemradio" data-pm="${esc(id)}" aria-checked="${cur===id}"><span class="pdot" style="--p:${pcol(id)}"></span><span>${esc(p.nome||'Projeto sem nome')}${p.cliente?`<small>${esc(p.cliente)}</small>`:''}</span></button>`).join('')
+   +(isGestor?`<hr><button data-pm="new">${ic('plus')}<span>Novo projeto</span></button>`:'')
+   +(!pl.length&&!isGestor?'<p class="hint" style="margin:8px">Você ainda não participa de nenhum projeto.</p>':'');
+}
+const menuOpen=o=>{$('pmenu').hidden=!o;$('ppill').setAttribute('aria-expanded',o)};
+$('ppill').addEventListener('click',e=>{e.stopPropagation();renderMenu();menuOpen($('pmenu').hidden)});
+$('pmenu').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;menuOpen(false);if(b.dataset.pm==='new')return openProj(null);setCur(b.dataset.pm)});
+document.addEventListener('click',e=>{if(!e.target.closest('.pwrap'))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
+
+// ---------- Equipe ----------
 function renderTeam(){
-  const list=Object.entries(members).sort((a,b)=>(b[0]===roles.owner)-(a[0]===roles.owner)||!!a[1].guest-!!b[1].guest||a[1].nome.localeCompare(b[1].nome));
-  $('gadd').hidden=!(canWrite&&isAdmin());
-  $('myreg').hidden=!me;$('myreg').textContent=me&&members[me]?'Editar meu cadastro':'Fazer meu cadastro';
-  $('team').innerHTML=list.length?list.map(([id,m])=>{
-    const own=id===roles.owner,adm=(roles.admins||[]).includes(id),n=waNum(m.wa),tasks=cards.filter(k=>k.ownerId===id&&k.col!=='done').length;
-    const em=/^[^\s@<>"']+@[^\s@<>"']+$/.test(m.email||'');
-    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(m.nome)}">${esc(ini(m.nome))}</span><div><b>${esc(m.nome)}${id===me?' (você)':''}</b><span class="role ${own?'own':adm?'adm':m.guest?'gst':''}">${own?'Dono':adm?'Administrador':m.guest?'Ainda não entrou no quadro':'Participante'}</span></div></div>
-     <div class="ct2"><span>${ic('mail')}${esc(m.email)}</span><span>${ic('phone')}${esc(m.wa)}</span><span>${ic('dot')}${tasks} tarefa${tasks===1?'':'s'} em aberto</span></div>
-     <div class="mact">${n?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}${em?`<a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(m.email).replace('%40','@')}">E-mail</a>`:''}
-     ${m.guest&&canWrite&&isAdmin()?`<button class="btn ghost sm" data-eg="${esc(id)}">Editar</button><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}
-     ${isOwn&&!own&&!m.guest?`<label class="sw"><input type="checkbox" data-adm="${esc(id)}" ${adm?'checked':''}>Administrador</label><button class="btn danger sm" data-rm="${esc(id)}">Remover</button>`:''}</div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Ninguém cadastrado ainda.</div>';
+  const mine=members[me];
+  $('myreg').hidden=!me;$('myreg').textContent=mine?'Editar meu cadastro':'Fazer meu cadastro';
+  $('gadd').hidden=!(canWrite&&cur!=='all'&&canAdmin(cur));
+  $('thint').innerHTML=cur==='all'
+    ?'Pessoas de todos os projetos que você pode ver. Para cadastrar ou mudar papéis, escolha um projeto no seletor rosa.'
+    :`Equipe de <b>${esc(pname(cur))}</b>. O e-mail cadastrado é a chave de acesso: envie o endereço do quadro e a pessoa entra criando uma conta com esse mesmo e-mail. Retirar alguém daqui corta o acesso dela a este projeto.`;
+  let rows;
+  if(cur==='all'){const ems=[...new Set(access.map(a=>a.email))];rows=ems.map(em=>({em,ps:access.filter(a=>a.email===em)}))}
+  else rows=access.filter(a=>a.pid===cur).map(a=>({em:a.email,ps:[a]}));
+  rows.sort((a,b)=>person(a.em).nome.localeCompare(person(b.em).nome));
+  $('team').innerHTML=rows.length?rows.map(({em,ps})=>{
+    const p=person(em),n=waNum(p.wa),tasks=cards.filter(k=>k.resp===em&&k.col!=='done'&&inScope(k)).length,g=gestores.has(em),own=em===ownerEmail;
+    const a=ps[0],adm=cur!=='all'&&a.role==='admin';
+    const badge=own?'<span class="role own">Dono</span>':g?'<span class="role own">Gestor</span>':cur==='all'?'':`<span class="role ${adm?'adm':''}">${adm?'Administrador':'Participante'}</span>`;
+    const projs=cur==='all'?`<span>${ic('brief')}${ps.map(x=>esc(pname(x.pid))+(x.role==='admin'?' (admin)':'')).join(', ')}</span>`:'';
+    const ctl=cur!=='all'&&canWrite&&canAdmin(cur)&&em!==myEmail?`<label class="sw"><input type="checkbox" data-adm="${esc(a.id)}" ${adm?'checked':''}>Administrador</label><button class="btn ghost sm" data-eg="${esc(a.id)}">Editar</button><button class="btn danger sm" data-rm="${esc(a.id)}">Retirar</button>`:'';
+    return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(p.nome)}">${esc(ini(p.nome))}</span><div><b>${esc(p.nome)}${em===myEmail?' (você)':''}</b>${badge}${p.joined?'':' <span class="role gst">Ainda não entrou</span>'}</div></div>
+     <div class="ct2"><span>${ic('mail')}${esc(em)}</span>${p.wa?`<span>${ic('phone')}${esc(p.wa)}</span>`:''}${projs}<span>${ic('dot')}${tasks} tarefa${tasks===1?'':'s'} em aberto</span></div>
+     <div class="mact">${n?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}<a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(em).replace('%40','@')}">E-mail</a>${ctl}</div></article>`}).join('')
+    :`<div class="empty" style="grid-column:1/-1">${cur==='all'?'Ninguém cadastrado ainda.':'Ninguém neste projeto ainda.'+(canAdmin(cur)?' Use “Adicionar participante”.':'')}</div>`;
+  // gestores (só o dono)
+  $('gbox').hidden=!isOwn;
+  if(isOwn)$('glist').innerHTML=[...gestores].sort().map(g=>`<span>${esc(person(g).nome!==g?person(g).nome+' · ':'')}${esc(g)}<button data-gr="${esc(g)}" aria-label="Retirar gestor ${esc(g)}">✕</button></span>`).join('')||'<span style="padding:6px 14px">Nenhum gestor além de você.</span>';
 }
 $('team').addEventListener('change',async e=>{
-  const c=e.target.closest('[data-adm]');if(!c||!isOwn)return;
-  const id=c.dataset.adm,set=new Set(roles.admins||[]);c.checked?set.add(id):set.delete(id);
-  try{await db.doc('roles/main').set({owner:me,admins:[...set]});addLog(`${c.checked?'tornou':'retirou'} ${nm(id)} ${c.checked?'administrador':'da administração'}`)}catch(err){c.checked=!c.checked;toast('Só o dono pode mudar administradores.')}
+  const c=e.target.closest('[data-adm]');if(!c)return;
+  const a=access.find(x=>x.id===c.dataset.adm);if(!a||!canAdmin(a.pid))return;
+  const role=c.checked?'admin':'member';
+  try{await put('access',a.id,a.pid,{...a.data,role});addLog(a.pid,`${c.checked?'tornou':'retirou'} ${person(a.email).nome} ${c.checked?'administrador(a)':'da administração'}`)}catch(err){c.checked=!c.checked;toast('Não foi possível mudar o papel: '+(err.message||''))}
 });
 $('team').addEventListener('click',async e=>{
-  const eg=e.target.closest('[data-eg]');if(eg)return openReg(eg.dataset.eg);
+  const eg=e.target.closest('[data-eg]');if(eg)return openReg('edit:'+eg.dataset.eg);
   const b=e.target.closest('[data-rm]');if(!b)return;
-  if(b.dataset.rm.startsWith('g:')){if(!isAdmin())return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar remoção';return}
-    const name=nm(b.dataset.rm);try{await db.doc('guests/'+b.dataset.rm.slice(2)).delete();addLog(`removeu ${name} da equipe`);toast(`${name} foi removido(a).`)}catch(err){toast('Não foi possível remover.')}return}
-  if(!isOwn)return;
-  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar remoção';return}
-  const id=b.dataset.rm,name=nm(id);
-  try{const em=(members[id]?.email||'').toLowerCase();for(const [gid,g] of Object.entries(guestM))if((g.email||'').toLowerCase()===em)await db.doc('guests/'+gid).delete();await db.doc('members/'+id).delete();if((roles.admins||[]).includes(id))await db.doc('roles/main').set({owner:me,admins:roles.admins.filter(x=>x!==id)});addLog(`removeu ${name} da equipe`);toast(`${name} foi removido(a) e perdeu o acesso ao quadro.`)}catch(err){toast('Não foi possível remover.')}
+  const a=access.find(x=>x.id===b.dataset.rm);if(!a||!canAdmin(a.pid))return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar';return}
+  const name=person(a.email).nome;
+  try{await del('access',a.id);addLog(a.pid,`retirou ${name} do projeto`);toast(`${name} foi retirado(a) de ${pname(a.pid)} e perdeu o acesso a ele.`)}catch(err){toast('Não foi possível retirar: '+(err.message||''))}
 });
+$('glist').addEventListener('click',async e=>{const b=e.target.closest('[data-gr]');if(!b||!isOwn)return;try{await del('gestores',b.dataset.gr)}catch(err){toast('Não foi possível retirar o gestor.')}});
+$('gform').addEventListener('submit',async e=>{e.preventDefault();$('gerr').textContent='';const em=$('gemail').value.trim().toLowerCase();
+  if(!/^[^\s@:]+@[^\s@:]+\.[^\s@:]+$/.test(em))return $('gerr').textContent='Informe um e-mail válido.';
+  try{await put('gestores',em,'',{email:em});$('gemail').value='';toast(`${em} agora é gestor(a) e vê todos os projetos.`)}catch(err){$('gerr').textContent='Não foi possível adicionar: '+(err.message||'')}});
+
+// ---------- Cadastro (próprio, ou de participante num projeto) ----------
 function openReg(mode){
-  regMode=typeof mode==='string'?mode:'self';
-  const self=regMode==='self',m=self?members[me]||{}:regMode==='new'?{}:members[regMode]||{};
-  $('rt').textContent=self?'Cadastro no quadro':regMode==='new'?'Novo participante':'Editar participante';
-  $('rh').textContent=self?'Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.':'Os dados aparecem para todos os participantes do quadro e são usados para avisos sobre as tarefas.';
-  $('rct').textContent=self?'Concordo em compartilhar esses contatos com a equipe do projeto.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
+  regMode=mode||'self';
+  const self=regMode==='self',ed=regMode.startsWith('edit:'),acc=ed?access.find(a=>a.id===regMode.slice(5)):null;
+  const pj=self?null:ed?acc.pid:cur;
+  if(!self&&(!pj||pj==='all'||!canAdmin(pj)))return;
+  const mine=members[me]||{},inv=access.find(a=>a.email===myEmail&&a.nome)||{};
+  const m=self?{nome:mine.nome||inv.nome||'',email:myEmail,wa:mine.wa||inv.wa||''}:ed?{nome:acc.nome||person(acc.email).nome,email:acc.email,wa:acc.wa||person(acc.email).wa,role:acc.role}:{};
+  $('rt').textContent=self?'Seu cadastro':ed?'Editar participante':'Novo participante · '+pname(pj);
+  $('rh').textContent=self?'Seus dados aparecem para quem participa dos mesmos projetos que você e são usados para avisos sobre as tarefas.':'A pessoa vai acessar o quadro criando uma conta com este e-mail. Os dados aparecem para quem participa do projeto.';
+  $('rct').textContent=self?'Concordo em compartilhar esses contatos com as equipes dos meus projetos.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
   $('rlater').textContent=self?'Agora não':'Cancelar';
-  $('rerr').textContent='';$('rn').value=m.nome||(self&&guestByEmail()?.nome)||'';$('re').value=self?myEmail:m.email||'';$('re').readOnly=self;if(self&&!m.wa&&guestByEmail())m.wa=guestByEmail().wa;$('rw').value=m.wa||'';$('rc').checked=!!m.nome;$('rov').classList.add('on');$('rn').focus()}
+  $('rrolel').hidden=self;$('rrole').value=m.role||'member';
+  $('rerr').textContent='';$('rn').value=m.nome||'';$('re').value=m.email||'';$('re').readOnly=self||ed;$('rw').value=m.wa||'';$('rc').checked=!!(self?mine.nome:ed);
+  $('rov').classList.add('on');$('rn').focus();
+}
 $('myreg').addEventListener('click',()=>openReg('self'));
-$('gadd').addEventListener('click',()=>openReg('new'));
+$('gadd').addEventListener('click',()=>openReg('add'));
 $('rlater').addEventListener('click',()=>shut('rov'));
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=m=>{$('rerr').textContent=m};err('');
   if(!db||!me)return err('Não é possível salvar: entre na sua conta primeiro.');
-  if(!$('rn').value.trim())return err('Informe o nome.');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('re').value.trim()))return err('Informe um e-mail válido.');
-  if(!waNum($('rw').value))return err('Informe o WhatsApp com DDD, por exemplo (48) 99999-9999.');
+  const nome=$('rn').value.trim(),email=$('re').value.trim().toLowerCase(),wa=$('rw').value.trim();
+  if(!nome)return err('Informe o nome.');
+  if(!/^[^\s@:]+@[^\s@:]+\.[^\s@:]+$/.test(email))return err('Informe um e-mail válido.');
+  if(!waNum(wa))return err('Informe o WhatsApp com DDD, por exemplo (48) 99999-9999.');
   if(!$('rc').checked)return err('Marque a caixa de confirmação para continuar.');
-  if(regMode!=='self'){
-    if(!isAdmin())return err('Só administradores podem cadastrar participantes.');
-    const g={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),by:me,ts:Date.now()};
-    const em=g.email.toLowerCase(),dup=Object.entries(members).find(([id,x])=>id!==regMode&&(x.email||'').toLowerCase()===em);
-    if(dup)return err(`${dup[1].nome} já está cadastrado(a) com este e-mail.`);
-    const isNew=regMode==='new',gid=isNew?uid():regMode.slice(2);
-    try{await db.doc('guests/'+gid).set(g)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
-    shut('rov');addLog(isNew?`cadastrou ${g.nome} na equipe`:`atualizou o cadastro de ${g.nome}`);
-    toast(isNew?`${g.nome} cadastrado(a). Envie o endereço do quadro: o acesso é com o e-mail ${g.email}.`:'Cadastro atualizado');return;
+  if(regMode==='self'){
+    const first=!members[me];
+    try{await put('members',me,'',{nome,email:myEmail,wa,ts:Date.now()})}catch(x){return err('Não foi possível salvar: '+(x.message||'erro desconhecido'))}
+    members[me]={nome,email:myEmail,wa};profiles[myEmail]={uid:me,nome,email:myEmail,wa};shut('rov');
+    if(first)for(const a of access.filter(a=>a.email===myEmail))addLog(a.pid,'entrou no quadro');
+    refreshWrite();render();status('Quadro compartilhado · atualiza em tempo real');toast(first?'Cadastro feito. Bem-vindo(a)!':'Cadastro atualizado');return;
   }
-  const first=!members[me],m={nome:$('rn').value.trim(),email:myEmail,wa:$('rw').value.trim(),ts:Date.now()};
-  try{await db.doc('members/'+me).set(m)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
-  members={...members,[me]:m};shut('rov');
-  for(const [gid,gm] of Object.entries(guestM)){
-    if((gm.email||'').toLowerCase()!==m.email.toLowerCase())continue;
-    for(const k of cards.filter(k=>k.ownerId==='g:'+gid))save({...k,ownerId:me});
-    db.doc('guests/'+gid).delete().catch(()=>{});
-  }
-  if(isOwn&&roles.owner!==me){try{await db.doc('roles/main').set({owner:me,admins:roles.admins||[]})}catch(err){}}
-  if(first)addLog('entrou na equipe');
-  refreshWrite();render();status(cards.length?'Quadro compartilhado · atualiza em tempo real':'Quadro vazio. Crie a primeira tarefa.');toast(first?'Cadastro feito. Bem-vindo ao quadro!':'Cadastro atualizado');
+  const ed=regMode.startsWith('edit:'),old=ed?access.find(a=>a.id===regMode.slice(5)):null,pj=ed?old.pid:cur;
+  if(!canAdmin(pj))return err('Só administradores deste projeto podem cadastrar pessoas.');
+  if(!ed&&access.some(a=>a.pid===pj&&a.email===email))return err(`${person(email).nome} já faz parte deste projeto.`);
+  const role=$('rrole').value==='admin'?'admin':'member';
+  try{await put('access',pj+':'+email,pj,{email,nome,wa,role,by:me,ts:Date.now()})}catch(x){return err('Não foi possível salvar: '+(x.message||'erro desconhecido'))}
+  shut('rov');addLog(pj,ed?`atualizou o cadastro de ${nome}`:`incluiu ${nome} no projeto`);
+  toast(ed?'Cadastro atualizado':`${nome} foi incluído(a) em ${pname(pj)}. Envie o endereço do quadro: o acesso é com o e-mail ${email}.`);
 });
 $('rw').addEventListener('input',()=>$('rw').setCustomValidity(''));
 $('re').addEventListener('input',()=>$('re').setCustomValidity(''));
-const mergeM=()=>{members={};for(const [id,g] of Object.entries(guestM))members['g:'+id]={...g,guest:true};Object.assign(members,selfM)};
+
+// ---------- Criar / editar projeto ----------
+let projEditing=null;
 const msRow=(m={})=>{const r=document.createElement('div');r.className='row';r.style.gridTemplateColumns='minmax(0,1fr) 150px 44px';r.innerHTML=`<input placeholder="Ex.: Entrega do relatório" maxlength="80" aria-label="Nome do prazo"><input type="date" aria-label="Data"><button type="button" class="tg" aria-label="Remover prazo">✕</button>`;r.children[0].value=m.n||'';r.children[1].value=m.d||'';r.children[2].addEventListener('click',()=>r.remove());return r};
-function openProj(){const p=project;$('pn').value=p.nome||'';$('pc').value=p.cliente||'';$('po').value=p.objetivo||'';$('pi').value=p.inicio||'';$('pe').value=p.fim||'';$('pms').replaceChildren(...(p.marcos||[]).map(msRow));if(!(p.marcos||[]).length)$('pms').append(msRow());$('pov').classList.add('on');$('pn').focus()}
+function openProj(pid){
+  if(pid?!canAdmin(pid):!isGestor)return;
+  projEditing=pid;const p=pid?projects[pid]||{}:{};
+  $('pt').textContent=pid?'Informações do projeto':'Novo projeto';
+  $('pn').value=p.nome||'';$('pc').value=p.cliente||'';$('po').value=p.objetivo||'';$('pi').value=p.inicio||'';$('pe').value=p.fim||'';
+  $('pms').replaceChildren(...(p.marcos||[]).map(msRow));if(!(p.marcos||[]).length)$('pms').append(msRow());
+  $('pov').classList.add('on');$('pn').focus();
+}
 $('pmadd').addEventListener('click',()=>$('pms').append(msRow()));
 $('pcancel').addEventListener('click',()=>shut('pov'));
 $('pov').addEventListener('click',e=>{if(e.target.id==='pov')shut('pov')});
 $('pf').addEventListener('submit',async e=>{
-  e.preventDefault();if(!isAdmin())return;
-  const p={nome:$('pn').value.trim(),cliente:$('pc').value.trim(),objetivo:$('po').value.trim(),inicio:$('pi').value,fim:$('pe').value,marcos:[...$('pms').children].map(r=>({n:r.children[0].value.trim(),d:r.children[1].value})).filter(m=>m.d),by:me,ts:Date.now()};
-  try{await db.doc('project/info').set(p)}catch(err){toast('Não foi possível salvar o projeto.');return}
-  project=p;shut('pov');render();addLog('atualizou as informações do projeto');
+  e.preventDefault();
+  const nome=$('pn').value.trim();if(!nome){$('pn').focus();return}
+  const isNew=!projEditing,pid=projEditing||uid(),old=projects[pid]||{};
+  const p={...old,nome,cliente:$('pc').value.trim(),objetivo:$('po').value.trim(),inicio:$('pi').value,fim:$('pe').value,marcos:[...$('pms').children].map(r=>({n:r.children[0].value.trim(),d:r.children[1].value})).filter(m=>m.d),by:me,ts:Date.now()};
+  if(isNew)p.cor=PCOL[plist().length%PCOL.length];
+  try{await put('projects',pid,'',p)}catch(err){toast('Não foi possível salvar o projeto: '+(err.message||''));return}
+  projects[pid]=p;shut('pov');addLog(pid,isNew?'criou o projeto':'atualizou as informações do projeto');
+  if(isNew){setCur(pid);location.hash='#projeto'}else render();
 });
 function refreshWrite(){canWrite=!!(db&&me&&members[me]);}
 
+// ---------- Dados (Supabase) ----------
 const CFG=window.KANBAN_CONFIG||{},BUCKET='anexos';
-let sb=null,myEmail='',started=false;
-const guestByEmail=()=>Object.values(guestM).find(g=>(g.email||'').toLowerCase()===myEmail);
+let sb=null,myEmail='',ownerEmail='',started=false;
 const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const URLS={},want=new Set();let urlT=null;
 function blob(id,fb=PX){if(URLS[id])return URLS[id];if(sb&&!want.has(id)){want.add(id);clearTimeout(urlT);urlT=setTimeout(fetchUrls,40)}return fb}
@@ -741,38 +839,16 @@ async function fetchUrls(){
   for(const r of data)if(r.signedUrl&&r.path)URLS[r.path]=r.signedUrl;
   render();if($('ov').classList.contains('on'))renderAtt();
 }
-function makeDb(){
-  const subs={},tm={};
-  const fire=c=>{clearTimeout(tm[c]);tm[c]=setTimeout(()=>(subs[c]||[]).forEach(f=>f()),120)};
-  const on=(c,f)=>{(subs[c]||(subs[c]=new Set)).add(f);f()};
-  sb.channel('docs-rt').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)fire(c);else Object.keys(subs).forEach(fire)}).subscribe();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(subs).forEach(fire)});
-  const chk=r=>{if(r.error)throw r.error};
-  const query=(col,o={})=>({
-    orderBy:(f,dir)=>query(col,{...o,order:[f,dir]}),
-    limit:n=>query(col,{...o,limit:n}),
-    onSnapshot(cb,ecb){on(col,async()=>{
-      let q=sb.from('docs').select('id,data').eq('col',col);
-      if(o.order)q=q.order('data->'+o.order[0],{ascending:o.order[1]!=='desc'});
-      if(o.limit)q=q.limit(o.limit);
-      const {data,error}=await q;if(error){ecb&&ecb(error);return}
-      cb({metadata:{fromCache:false},docs:data.map(r=>({id:r.id,data:()=>r.data}))});
-    })}
-  });
-  return{
-    collection:c=>query(c),
-    doc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
-      async set(data){chk(await sb.from('docs').upsert({col,id,data,updated_at:new Date().toISOString()}));fire(col)},
-      async delete(){chk(await sb.from('docs').delete().eq('col',col).eq('id',id));fire(col)},
-      onSnapshot(cb,ecb){on(col,async()=>{const {data,error}=await sb.from('docs').select('data').eq('col',col).eq('id',id).maybeSingle();if(error){ecb&&ecb(error);return}cb({exists:!!data,data:()=>data&&data.data})})}
-    }}
-  };
-}
+const subs={},stm={};
+const fire=c=>{clearTimeout(stm[c]);stm[c]=setTimeout(()=>(subs[c]||[]).forEach(f=>f()),120)};
+const watch=(c,f)=>{(subs[c]||(subs[c]=new Set)).add(f);f()};
+async function put(col,id,pid,data){const r=await sb.from('docs').upsert({col,id,pid:pid||'',data,updated_at:new Date().toISOString()});if(r.error)throw r.error;fire(col)}
+async function del(col,id){const r=await sb.from('docs').delete().eq('col',col).eq('id',id);if(r.error)throw r.error;fire(col)}
+async function rows(col,o={}){let q=sb.from('docs').select('id,pid,data').eq('col',col);if(o.order)q=q.order('data->'+o.order,{ascending:!o.desc});if(o.limit)q=q.limit(o.limit);const {data,error}=await q;if(error)throw error;return data}
 function makeAssets(){return{
-  async upload(f){const path=`${me}/${uid()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;return{id:path,contentType:f.type||'application/octet-stream',sizeBytes:f.size}},
+  async upload(f){const pj=editing?.pid||$('fpj').value;const path=`${pj}/${me}/${uid()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;const {error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;return{id:path,contentType:f.type||'application/octet-stream',sizeBytes:f.size}},
   async delete(id){const {error}=await sb.storage.from(BUCKET).remove([id]);if(error)throw error}
 }}
-
 route();
 // ---- login ----
 const aerr=m=>{$('aerr').textContent=m||'';$('aok').textContent=''};
@@ -796,26 +872,37 @@ async function start(session){
   me=session.user.id;myEmail=(session.user.email||'').toLowerCase();
   const {data:w,error}=await sb.rpc('whoami');
   if(error){started=false;status('Não foi possível verificar seu acesso: '+error.message);return}
-  isOwn=!!w.owner;$('logout').hidden=false;
-  if(!w.participant){$('aform').hidden=true;$('anoacc').hidden=false;$('anoaccm').textContent=`A conta ${myEmail} ainda não faz parte deste quadro. Peça ao administrador para cadastrar este e-mail na aba Equipe e entre de novo.`;$('auth').classList.add('on');status('Sem acesso a este quadro.');return}
+  isOwn=!!w.owner;isGestor=!!w.gestor;$('logout').hidden=false;
+  if(!w.access){$('aform').hidden=true;$('anoacc').hidden=false;$('anoaccm').textContent=`A conta ${myEmail} ainda não participa de nenhum projeto. Peça ao administrador do projeto para cadastrar este e-mail na aba Equipe e entre de novo.`;$('auth').classList.add('on');status('Sem acesso a projetos.');return}
   $('auth').classList.remove('on');
-  db=makeDb();assets=makeAssets();
+  db=true;assets=makeAssets();
+  try{const {data}=await sb.from('settings').select('value').eq('key','owner_email').maybeSingle();ownerEmail=(data?.value||'').toLowerCase()}catch(e){}
+  try{cur=localStorage.getItem('txm-proj')||'all'}catch(e){}
+  sb.channel('docs-rt').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)fire(c);else Object.keys(subs).forEach(fire)}).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(subs).forEach(fire)});
   const timer=setTimeout(()=>status('O quadro não respondeu. Recarregue a página para tentar de novo.'),10000);
-  db.collection('members').onSnapshot(snap=>{
-    selfM={};for(const d of snap.docs){const m=d.data();if(m&&m.nome)selfM[d.id]=m}
-    mergeM();refreshWrite();render();
-    if(me&&!members[me]&&!regAsked){regAsked=true;openReg();status('Complete seu cadastro para editar o quadro.')}
-  },()=>{});
-  db.collection('guests').onSnapshot(snap=>{guestM={};for(const d of snap.docs){const g=d.data();if(g&&g.nome)guestM[d.id]=g}mergeM();render()},()=>{});
-  db.doc('roles/main').onSnapshot(snap=>{roles=snap.exists?{admins:[],...snap.data()}:{owner:null,admins:[]};render()},()=>{});
-  db.doc('project/info').onSnapshot(snap=>{project=snap.exists?snap.data():{};render()},()=>{});
-  db.collection('log').orderBy('ts','desc').limit(40).onSnapshot(snap=>{log=snap.docs.map(d=>d.data());if(view==='projeto')render()},()=>{});
-  db.collection('cards').onSnapshot(snap=>{
-    clearTimeout(timer);
-    cards=snap.docs.map(d=>({id:d.id,...d.data()}));
-    status(members[me]?(cards.length?'Quadro compartilhado · atualiza em tempo real':'Quadro vazio. Crie a primeira tarefa.'):'Complete seu cadastro (aba Equipe) para editar o quadro.');
+  const safe=f=>async()=>{try{await f()}catch(e){status('Erro ao carregar dados: '+(e.message||''))}};
+  watch('projects',safe(async()=>{
+    projects={};for(const r of await rows('projects'))projects[r.id]=r.data||{};
+    if(cur!=='all'&&!projects[cur])cur='all';
+    if(cur==='all'&&!isGestor&&plist().length===1)cur=plist()[0][0];
     render();
-  },err=>{clearTimeout(timer);status('Não foi possível carregar o quadro: '+(err.message||''))});
+  }));
+  watch('access',safe(async()=>{access=(await rows('access')).map(r=>({...r.data,id:r.id,pid:r.pid,email:(r.data?.email||'').toLowerCase(),data:r.data}));render()}));
+  watch('gestores',safe(async()=>{gestores=new Set((await rows('gestores')).map(r=>r.id));render()}));
+  watch('members',safe(async()=>{
+    members={};profiles={};
+    for(const r of await rows('members')){if(!r.data?.nome)continue;members[r.id]=r.data;const em=(r.data.email||'').toLowerCase();profiles[em]={...r.data,uid:r.id,email:em}}
+    refreshWrite();render();
+    if(!members[me]&&!regAsked){regAsked=true;openReg('self');status('Complete seu cadastro para editar o quadro.')}
+  }));
+  watch('log',safe(async()=>{log=(await rows('log',{order:'ts',desc:true,limit:200})).map(r=>({...r.data,pid:r.pid}));if(view==='projeto')render()}));
+  watch('cards',safe(async()=>{
+    clearTimeout(timer);
+    cards=(await rows('cards')).map(r=>({...r.data,id:r.id,pid:r.pid}));
+    status(members[me]?(cards.length?'Quadro compartilhado · atualiza em tempo real':'Nenhuma tarefa ainda. Crie a primeira.'):'Complete seu cadastro (aba Equipe) para editar o quadro.');
+    render();
+  }));
 }
 (async()=>{
   if(!window.supabase||!CFG.url||!CFG.anonKey||/SEU-PROJETO/.test(CFG.url)){$('offl').hidden=false;status(window.supabase?'Configuração pendente (config.js).':'Não foi possível carregar a biblioteca do Supabase. Verifique a conexão.');return}

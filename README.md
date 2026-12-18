@@ -4,20 +4,27 @@ Quadro kanban colaborativo com a identidade visual da TXM Methods. Funciona no n
 
 ## O que tem
 
-- **Quadro** com sete etapas: Backlog, Análise / Planejamento, A fazer, Em andamento, Em revisão / Teste, Aguardando / Bloqueado e Concluído. As colunas podem ser recolhidas.
-- **Cartões** com título, descrição, início, prazo, prioridade, responsável, anexos e links. A primeira imagem anexada vira a capa do cartão.
-- **Gantt** com as tarefas e os marcos do projeto.
-- **Calendário** mensal.
-- **Projeto**: nome, cliente, objetivo, datas, prazos e marcos, progresso e registro de atividades.
-- **Equipe**: cadastro com nome, e-mail e WhatsApp. Papéis de Dono, Administrador e Participante. Avisos pelo WhatsApp com a mensagem já escrita.
+- **Vários projetos ao mesmo tempo**: o oblongo rosa troca de projeto ou mostra **Todos os projetos** juntos, com a cor de cada projeto nos cartões, no Gantt e no calendário.
+- **Quadro** com sete etapas: Backlog, Análise / Planejamento, A fazer, Em andamento, Em revisão / Teste, Aguardando / Bloqueado e Concluído. Cada coluna mostra o percentual de tarefas que concentra.
+- **Cartões** com título, descrição, início, prazo, prioridade, responsável, anexos e links. A primeira imagem anexada vira a capa.
+- **Gantt** e **Calendário**, com os marcos dos projetos.
+- **Projeto**: lista de todos os projetos a que a pessoa tem acesso, com progresso. Cada projeto tem cliente, objetivo, datas, marcos e registro de atividades.
+- **Equipe**: participantes de cada projeto, com nome, e-mail e WhatsApp, e avisos pelo WhatsApp com a mensagem já escrita.
 
-## Como o acesso funciona
+## Papéis e acesso
 
-- O **dono** é definido pelo e-mail informado no arquivo `supabase/schema.sql`.
-- Só **administradores** cadastram participantes, na aba Equipe. O e-mail cadastrado é a chave de entrada: a pessoa cria uma conta com esse mesmo e-mail e passa a ver o quadro.
-- Quem não foi cadastrado consegue criar uma conta, mas **não vê nem grava nada**. As regras ficam no banco (Row Level Security), não só na tela.
-- Só o dono torna alguém administrador. Remover uma pessoa da equipe corta o acesso dela.
-- Anexos ficam num bucket **privado** e só abrem para participantes, por links temporários.
+| Papel | Quem define | O que pode |
+|---|---|---|
+| **Dono** | e-mail no `supabase/schema.sql` | tudo, inclusive nomear e retirar gestores |
+| **Gestor** | o dono, na aba Equipe | ver todos os projetos juntos, criar projetos e administrar qualquer um |
+| **Administrador** | por projeto, um administrador ou gestor | editar o projeto, incluir e retirar pessoas dele |
+| **Participante** | por projeto | ver e editar as tarefas do projeto |
+
+- Cada pessoa só vê os projetos de que participa. O gestor vê todos.
+- O e-mail cadastrado no projeto é a chave de entrada: a pessoa cria uma conta com esse mesmo e-mail e passa a ver o projeto.
+- Contatos (e-mail e WhatsApp) só aparecem para quem divide algum projeto com a pessoa.
+- Todas essas regras ficam no banco (Row Level Security), não só na tela.
+- Anexos ficam num bucket **privado**, separados por projeto, e só abrem para quem participa dele.
 
 ## Instalação (cerca de 15 minutos)
 
@@ -49,8 +56,9 @@ No repositório, abra **Settings → Pages → Build and deployment → Deploy f
 ### 5. Primeiro acesso
 
 1. O dono abre o endereço, clica em **Criar conta** com o e-mail definido no passo 1 e preenche o cadastro.
-2. Na aba **Equipe**, o dono cadastra os participantes e, se quiser, marca administradores.
-3. Cada participante abre o mesmo endereço e cria a conta com o e-mail que foi cadastrado.
+2. No oblongo rosa, **Novo projeto** cria o primeiro projeto.
+3. Com o projeto selecionado, a aba **Equipe** inclui participantes e administradores. O dono também nomeia gestores ali.
+4. Cada participante abre o mesmo endereço e cria a conta com o e-mail que foi cadastrado.
 
 ## Limites do plano gratuito do Supabase
 
