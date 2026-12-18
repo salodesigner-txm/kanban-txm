@@ -245,6 +245,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .acts .danger{margin-right:auto}
+.fwarn{flex:1 1 100%;display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#C46A12 12%,var(--card));border:1.5px solid #C46A12;color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}.fwarn[hidden]{display:none}.fwarn b{color:#C46A12}
 .ferr{flex:1 1 100%;margin:0;color:var(--mag);font-size:14px;font-weight:700}.ferr:empty{display:none}
 #offl{background:#C46A12;color:#fff;font-size:15px;font-weight:600;padding:12px 20px;text-align:center}#offl[hidden]{display:none}
 .att{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -299,9 +300,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;
       <p class="anote" id="anote">Word, Excel e PowerPoint não podem ser enviados aqui: salve em PDF ou cole o link do arquivo.</p>
     </div>
     <div class="acts">
+      <div class="fwarn" id="fwarn" role="alert" hidden></div>
       <button type="button" class="btn danger" id="del">Excluir</button>
       <button type="button" class="btn ghost" id="cancel">Cancelar</button>
-      <button type="submit" class="btn pri">Salvar</button>
+      <button type="submit" class="btn pri" id="fsave">Salvar</button>
     </div>
   </form>
 </div>
@@ -528,7 +530,11 @@ function msgFor(k,ev){
   const head={nova:'você é responsável por uma nova tarefa',move:`a tarefa mudou para "${c}"`,edit:'uma tarefa sua foi atualizada',lembrete:'lembrete sobre sua tarefa'}[ev]||'atualização de tarefa';
   return `Olá, ${nm(k.ownerId).split(' ')[0]}! No Kanban TXM${p}, ${head}: "${k.title}" (${c}).${d}`;
 }
+let pastOk=false;
+const resetPast=()=>{pastOk=false;$('fwarn').hidden=true;$('fsave').textContent='Salvar'};
+$('fs').addEventListener('input',resetPast);$('fp').addEventListener('input',resetPast);
 function open(k,col){
+  resetPast();
   if(!canWrite&&!k){if(me&&!members[me])openReg();return}
   if(!k&&!plist().length){toast(isAdmin()?'Crie um projeto primeiro, na aba Projeto.':'Ainda não há projetos neste quadro.');return}
   editing=k||null;
@@ -563,6 +569,10 @@ $('f').addEventListener('submit',e=>{
   const col=$('fc').value;
   let start=$('fs').value,due=$('fp').value;
   if(start&&due&&start>due)[start,due]=[due,start];
+  {const t=today(),pv=editing||{},past=[];
+   if(start&&start<t&&start!==pv.start)past.push(`o início (${fmtL(start)})`);
+   if(due&&due<t&&due!==pv.due)past.push(`o prazo (${fmtL(due)})`);
+   if(past.length&&!pastOk){pastOk=true;$('fwarn').innerHTML=`<span aria-hidden="true">⚠️</span><span><b>Data anterior a hoje.</b> ${esc((x=>x[0].toUpperCase()+x.slice(1))(past.join(' e ')))} ${past.length>1?'estão':'está'} no passado. Confira se é isso mesmo, por exemplo ao registrar algo que já aconteceu. Para manter, clique em <b>Confirmar e salvar</b>.</span>`;$('fwarn').hidden=false;$('fsave').textContent='Confirmar e salvar';$('fwarn').scrollIntoView?.({block:'nearest'});return}}
   const fo=$('fo').value,prev=editing;
   const k={id:prev?.id||uid(),pid:prev?pidOf(prev):$('fpj').value,title,desc:$('fd').value.trim(),ownerId:fo.startsWith('legacy:')?'':fo,owner:fo.startsWith('legacy:')?fo.slice(7):'',start,due,pri:$('fr').value,col,order:prev&&prev.col===col?prev.order:maxOrder(col)+1,createdBy:prev?.createdBy||me||'',files:att.filter(f=>!f.up).map(({id,name,type,size})=>({id,name,type,size})),links,updated:Date.now(),by:me||''};
   fresh=[];if(assets)for(const id of dropped)assets.delete(id).catch(()=>{});dropped=[];
