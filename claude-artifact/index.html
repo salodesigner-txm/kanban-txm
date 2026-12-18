@@ -91,6 +91,8 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
 .ch{display:flex;gap:12px;align-items:center;padding:2px 2px 0}
 .ib{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c);flex:none}
 .ib svg.i{width:26px;height:26px}
+.ibw{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.pc{font-size:13px;font-weight:800;color:var(--c);line-height:1;font-variant-numeric:tabular-nums}
 .ct{flex:1}
 .ch h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
 .cd{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.35}
@@ -433,12 +435,13 @@ function renderBoard(){
   $('board').innerHTML=COLS.map(col=>{
     const list=cards.filter(k=>k.col===col.id&&match(k)).sort((a,b)=>(a.order||0)-(b.order||0));
     const m=mini.includes(col.id);
+    const tot=cards.length,pc=tot?Math.round(cards.filter(k=>k.col===col.id).length/tot*100):0;
     const card=k=>{
       const late=k.due&&k.due<t&&col.id!=='done';
       const d=k.start&&k.due&&k.start!==k.due?`${esc(fmt(k.start))} – ${esc(fmt(k.due))}`:esc(fmt(k.due||k.start||''));
       const w=who(k),nf=(k.files||[]).length+(k.links||[]).length,foot=d||w||nf,img=(k.files||[]).find(isImg);
       return `<button class="k" style="--c:${col.c}" draggable="true" data-id="${esc(k.id)}">${img?`<img class="cov" src="/_blob/${esc(img.id)}" alt="" loading="lazy" draggable="false">`:''}<div class="kt"><h3>${esc(k.title)}</h3>${k.pri&&PRI[k.pri]?`<span class="pr p-${k.pri}">${ic(PIC[k.pri])}${PRI[k.pri]}</span>`:''}</div>${k.desc?`<p>${esc(k.desc)}</p>`:''}${foot?`<div class="kf">${d?`<span class="dt${late?' late':''}">${ic('cal')}${d}${late?' · atrasada':''}</span>`:''}${nf?`<span class="clip" title="${nf} anexo${nf>1?'s':''}">${ic('clip')}${nf}</span>`:''}${w?`<span class="av" style="--a:${avc(w)}" title="${esc(w)}">${esc(ini(w))}</span>`:''}</div>`:''}</button>`};
-    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ib">${ic(col.id)}</span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
+    return `<section class="col${col.aux?' aux':''}${m?' min':''}" style="--c:${col.c}" data-col="${col.id}"${m?` data-expand="${col.id}" title="Expandir ${col.t}"`:''}><div class="ch"><span class="ibw"><span class="ib">${ic(col.id)}</span><span class="pc" title="${pc}% das tarefas do projeto">${pc}%</span></span><div class="ct"><h2>${col.t}</h2><p class="cd">${col.d}</p></div><span class="n">${list.length}</span>${m?'':`<button class="tg" data-min="${col.id}" aria-label="Recolher ${col.t}" title="Recolher">${ic('fold')}</button>`}</div><div class="list">${list.length?list.map(card).join(''):`<div class="empty">${ic(col.id)}${$('q').value.trim()?'Nada encontrado':'Arraste uma tarefa para cá'}</div>`}</div>${canWrite?`<button class="qa" data-add="${col.id}">${ic('plus')}Adicionar</button>`:''}</section>`;
   }).join('');
 }
 
