@@ -81,6 +81,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .gbox h3{margin:0;font-size:18px;font-weight:800}
 .glist{display:flex;flex-wrap:wrap;gap:8px}.glist span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
 .glist button{border:0;background:transparent;cursor:pointer;width:28px;height:28px;border-radius:50%;color:var(--mute)}
+.sair{color:var(--mute)}@media(max-width:600px){.sair{padding:0;width:44px;justify-content:center;margin-left:auto}.sair .st{display:none}.brand h1{font-size:36px}}.sair:hover{color:var(--mag);border-color:var(--mag)}
 .pri{background:#3B4FE0;color:#fff;box-shadow:0 6px 16px -6px #3B4FE099}.pri:hover{background:#2F41C4}
 .ghost{background:transparent;border:1.5px solid var(--line)}
 .danger{background:transparent;color:var(--mag);border:1.5px solid var(--mag)}
@@ -98,9 +99,9 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
       <a href="#projeto" data-v="projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Projeto</a>
       <a href="#equipe" data-v="equipe"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Equipe</a>
     </nav>
+    <button type="button" class="btn ghost sair" id="logout" aria-label="Sair" hidden title="Sair da conta"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span class="st">Sair</span></button>
     <div class="tools">
       <label class="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar tarefa ou pessoa" aria-label="Buscar"></label>
-      <button class="btn ghost" id="logout" hidden title="Sair da conta">Sair</button>
       <button class="btn pri" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button>
       <div class="pwrap"><button type="button" class="btn ppill" id="ppill" aria-haspopup="true" aria-expanded="false" title="Trocar de projeto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ppn">Projetos</span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button><div class="pmenu" id="pmenu" role="menu" hidden></div></div>
     </div>
@@ -112,7 +113,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .tabs a{color:var(--mute);text-decoration:none;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;min-height:40px;display:flex;align-items:center;gap:8px}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current=page]{background:var(--card);color:var(--blue);box-shadow:0 2px 8px -2px #1E2A3833}
-@media(max-width:760px){.tabs{width:100%;overflow-x:auto}.tabs a{flex:1 0 auto;justify-content:center;padding:8px 10px;font-size:14px}}@media(max-width:600px){.sbox{flex:1}#q{width:100%}.tools{width:100%}}
+@media(max-width:760px){.tabs{width:100%;overflow-x:auto;order:5}.tools{order:6}#status{order:7}.tabs a{flex:1 0 auto;justify-content:center;padding:8px 10px;font-size:14px}}@media(max-width:600px){.sbox{flex:1}#q{width:100%}.tools{width:100%}}
 .view[hidden]{display:none}
 .vh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .vh h2{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
