@@ -688,9 +688,9 @@ const logReason=(k,to)=>{if(backReason){R.log(`repensou "${k.title}" (voltou par
 // ---------- Tela de abertura ----------
 $('enter').addEventListener('click',()=>{$('splash').classList.add('out');setTimeout(()=>{$('splash').hidden=true;const f=document.querySelector('.ov.on input:not([readonly]),.ov.on button');if(f)f.focus()},380)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('splash').hidden&&!$('splash').classList.contains('out')){e.preventDefault();$('enter').click()}});
-$('logout').addEventListener('click',()=>{const sp=$('splash');sp.hidden=false;requestAnimationFrame(()=>sp.classList.remove('out'));menuOpen(false);for(const o of document.querySelectorAll('.ov.on'))o.classList.remove('on')});
+$('logout').addEventListener('click',()=>{const sp=$('splash');sp.hidden=false;setTimeout(()=>sp.classList.remove('out'),20);menuOpen(false);for(const o of document.querySelectorAll('.ov.on'))o.classList.remove('on')});
 // ---------- Celular ----------
-const MOB=matchMedia('(max-width:700px)');
+const MOB=window.matchMedia?matchMedia('(max-width:700px)'):{matches:false};
 MOB.addEventListener?.('change',()=>render());
 function renderColnav(){
   const scc=sc(),tot=scc.length;

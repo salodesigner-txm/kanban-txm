@@ -21,7 +21,7 @@ Quadro kanban colaborativo com a identidade visual da TXM Methods. Funciona no n
 | **Participante** | por projeto | ver e editar as tarefas do projeto |
 
 - Cada pessoa só vê os projetos de que participa. O gestor vê todos.
-- O e-mail cadastrado no projeto é a chave de entrada: a pessoa cria uma conta com esse mesmo e-mail e passa a ver o projeto.
+- O e-mail cadastrado no projeto é a chave de entrada: a pessoa entra com esse e-mail, por um código enviado a ele, e passa a ver o projeto.
 - Contatos (e-mail e WhatsApp) só aparecem para quem divide algum projeto com a pessoa.
 - Todas essas regras ficam no banco (Row Level Security), não só na tela.
 - Anexos ficam num bucket **privado**, separados por projeto, e só abrem para quem participa dele.
@@ -34,14 +34,26 @@ Quadro kanban colaborativo com a identidade visual da TXM Methods. Funciona no n
 2. Quando o projeto estiver pronto, abra **SQL Editor → New query**.
 3. Cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql). **Na última linha, troque `seu-email@exemplo.com` pelo e-mail do dono** e clique em **Run**.
 
-### 2. Configurar o login
+### 2. Configurar o login por código
 
-Em **Authentication → URL Configuration**:
+Ninguém usa senha: a pessoa digita o e-mail na tela de abertura, recebe um **código de acesso** e o digita para entrar.
 
-- **Site URL**: o endereço onde o quadro vai ficar, por exemplo `https://salodesigner-txm.github.io/kanban-txm/`.
-- **Redirect URLs**: adicione o mesmo endereço.
+1. Em **Authentication → URL Configuration**, preencha a **Site URL** com o endereço do quadro, por exemplo `https://salodesigner-txm.github.io/kanban-txm/`.
+2. Em **Authentication → Emails → Templates**, edite **os dois** modelos a seguir para que mostrem o código, trocando o link `{{ .ConfirmationURL }}` por `{{ .Token }}`:
+   - **Magic link** (ou "Magic link or OTP"), usado por quem já entrou antes;
+   - **Confirm sign up**, usado no primeiro acesso de cada e-mail.
 
-Opcional, mas recomendado para equipes: o envio de e-mails embutido no Supabase tem um limite baixo de mensagens por hora. Para não travar confirmações e links de acesso, configure um SMTP próprio em **Authentication → Emails → SMTP Settings**, com o e-mail da TXM, Brevo, Resend ou outro. Também é possível desligar a confirmação de e-mail em **Authentication → Sign In / Providers → Email → Confirm email**. O controle de quem entra continua valendo, porque o acesso depende de o administrador ter cadastrado o e-mail.
+   Sugestão de texto para os dois:
+
+   ```html
+   <h2>Seu código de acesso ao Kanban TXM</h2>
+   <p>Digite este código na tela de entrada: <strong>{{ .Token }}</strong></p>
+   <p>Ele vale por 1 hora. Se você não pediu, ignore este e-mail.</p>
+   ```
+
+3. Recomendado: o envio de e-mails embutido no Supabase tem um limite baixo de mensagens por hora. Para equipes, configure um SMTP próprio em **Authentication → Emails → SMTP Settings**, com o e-mail da TXM, Brevo, Resend ou outro.
+
+Por padrão, cada pessoa pode pedir um código a cada 60 segundos, e o código vence em 1 hora. Quem recebe o código mas não foi cadastrado num projeto entra e vê só um aviso de que ainda não tem acesso.
 
 ### 3. Ligar a página ao projeto
 
@@ -55,10 +67,10 @@ No repositório, abra **Settings → Pages → Build and deployment → Deploy f
 
 ### 5. Primeiro acesso
 
-1. O dono abre o endereço, clica em **Criar conta** com o e-mail definido no passo 1 e preenche o cadastro.
+1. O dono abre o endereço, digita o e-mail definido no passo 1, confirma o código que chega por e-mail e preenche o cadastro.
 2. No oblongo rosa, **Novo projeto** cria o primeiro projeto.
 3. Com o projeto selecionado, a aba **Equipe** inclui participantes e administradores. O dono também nomeia gestores ali.
-4. Cada participante abre o mesmo endereço e cria a conta com o e-mail que foi cadastrado.
+4. Cada participante abre o mesmo endereço e entra com o e-mail que foi cadastrado, usando o código que recebe.
 
 ## Limites do plano gratuito do Supabase
 
