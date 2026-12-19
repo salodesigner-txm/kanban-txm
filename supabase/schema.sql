@@ -95,6 +95,18 @@ language sql stable security definer set search_path = public as $$
   )
 $$;
 
+-- Convite: só e-mails convidados (dono, gestores ou pessoas incluídas num projeto)
+-- recebem código de acesso. Pode ser chamada antes do login.
+create or replace function public.is_invited(em text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select lower(coalesce(em, '')) <> '' and (
+    exists (select 1 from public.settings where key = 'owner_email' and lower(value) = lower(em))
+    or exists (select 1 from public.docs where col = 'gestores' and id = lower(em))
+    or exists (select 1 from public.docs where col = 'access' and split_part(id, ':', 2) = lower(em))
+  )
+$$;
+grant execute on function public.is_invited(text) to anon, authenticated;
+
 create or replace function public.whoami() returns json
 language sql stable security definer set search_path = public as $$
   select json_build_object(

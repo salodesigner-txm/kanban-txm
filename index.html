@@ -268,7 +268,7 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
     </div>
   </section>
   <section class="view" id="v-equipe" hidden>
-    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Adicionar participante</button></div></div>
+    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Convidar participante</button></div></div>
     <details class="hintd"><summary>Como funciona o acesso</summary><p class="hint" id="thint"></p></details>
     <div class="team" id="team"></div>
     <div class="gbox" id="gbox" hidden><h3>Gestores</h3><p class="hint" style="margin:0">Gestores veem todos os projetos, criam projetos e administram qualquer um deles. Só o dono nomeia gestores.</p><div class="glist" id="glist"></div><form class="lrow" id="gform" novalidate><input id="gemail" type="email" placeholder="E-mail do novo gestor" aria-label="E-mail do gestor"><button class="btn ghost sm" type="submit">Adicionar gestor</button></form><p class="ferr" id="gerr"></p></div>
@@ -741,6 +741,7 @@ function setStep(n){sStep=n;$('sstep1').hidden=n!==1;$('sstep2').hidden=n!==2;$(
 function hideSplash(){$('splash').classList.add('out');setTimeout(()=>{$('splash').hidden=true;const f=document.querySelector('.ov.on input:not([readonly]),.ov.on button');if(f)f.focus()},380)}
 function showSplash(){$('splash').hidden=false;setTimeout(()=>$('splash').classList.remove('out'),20)}
 function cool(){clearInterval(sTimer);sCool=60;const tick=()=>{$('sresend').disabled=sCool>0;$('sresend').textContent=sCool>0?`Reenviar código (${sCool}s)`:'Reenviar código';if(sCool--<=0)clearInterval(sTimer)};tick();sTimer=setInterval(tick,1000)}
+async function invited(em){const {data,error}=await sb.rpc('is_invited',{em});if(error)throw error;return data===true}
 async function sendCode(){const {error}=await sb.auth.signInWithOtp({email:sMail,options:{shouldCreateUser:true}});if(error){smsg(ptErr(error));return false}cool();return true}
 $('sform').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('enter');if(b.disabled)return;
@@ -749,7 +750,10 @@ $('sform').addEventListener('submit',async e=>{
   if(sStep===1){
     const em=$('semail').value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return smsg('Informe um e-mail válido.');
-    sMail=em;b.disabled=true;smsg('Enviando código…',true);const ok=await sendCode();b.disabled=false;if(!ok)return;
+    b.disabled=true;smsg('Verificando convite…',true);
+    let ok;try{ok=await invited(em)}catch(err){b.disabled=false;return smsg('Não foi possível verificar o convite: '+(err.message||''))}
+    if(!ok){b.disabled=false;return smsg('Este e-mail não foi convidado. Peça ao administrador do projeto um convite para '+em+'.')}
+    sMail=em;smsg('Enviando código…',true);ok=await sendCode();b.disabled=false;if(!ok)return;
     $('sto').textContent=em;$('scode').value='';setStep(2);smsg('Confira a caixa de entrada e o spam. O código vale por 1 hora.',true);return;
   }
   const code=$('scode').value.replace(/\D/g,'');
@@ -967,7 +971,7 @@ function renderTeam(){
     return `<article class="mem"><div class="mh"><span class="av" style="--a:${avc(p.nome)}">${esc(ini(p.nome))}</span><div><b>${esc(p.nome)}${em===myEmail?' (você)':''}</b>${badge}${p.joined?'':' <span class="role gst">Ainda não entrou</span>'}</div></div>
      <div class="ct2"><span>${ic('mail')}${esc(em)}</span>${p.wa?`<span>${ic('phone')}${esc(p.wa)}</span>`:''}${projs}<span>${ic('dot')}${tasks} tarefa${tasks===1?'':'s'} em aberto</span></div>
      <div class="mact">${n?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}<a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(em).replace('%40','@')}">E-mail</a>${ctl}</div></article>`}).join('')
-    :`<div class="empty" style="grid-column:1/-1">${cur==='all'?'Ninguém cadastrado ainda.':'Ninguém neste projeto ainda.'+(canAdmin(cur)?' Use “Adicionar participante”.':'')}</div>`;
+    :`<div class="empty" style="grid-column:1/-1">${cur==='all'?'Ninguém cadastrado ainda.':'Ninguém neste projeto ainda.'+(canAdmin(cur)?' Use “Convidar participante”.':'')}</div>`;
   // gestores (só o dono)
   $('gbox').hidden=!isOwn;
   if(isOwn)$('glist').innerHTML=[...gestores].sort().map(g=>`<span>${esc(person(g).nome!==g?person(g).nome+' · ':'')}${esc(g)}<button data-gr="${esc(g)}" aria-label="Retirar gestor ${esc(g)}">✕</button></span>`).join('')||'<span style="padding:6px 14px">Nenhum gestor além de você.</span>';
@@ -999,7 +1003,7 @@ function openReg(mode){
   if(!self&&(!pj||pj==='all'||!canAdmin(pj)))return;
   const mine=members[me]||{},inv=access.find(a=>a.email===myEmail&&a.nome)||{};
   const m=self?{nome:mine.nome||inv.nome||'',email:myEmail,wa:mine.wa||inv.wa||''}:ed?{nome:acc.nome||person(acc.email).nome,email:acc.email,wa:acc.wa||person(acc.email).wa,role:acc.role}:{};
-  $('rt').textContent=self?'Seu cadastro':ed?'Editar participante':'Novo participante · '+pname(pj);
+  $('rt').textContent=self?'Seu cadastro':ed?'Editar participante':'Convidar participante · '+pname(pj);
   $('rh').textContent=self?'Seus dados aparecem para quem participa dos mesmos projetos que você e são usados para avisos sobre as tarefas.':'A pessoa vai acessar o quadro criando uma conta com este e-mail. Os dados aparecem para quem participa do projeto.';
   $('rct').textContent=self?'Concordo em compartilhar esses contatos com as equipes dos meus projetos.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
   $('rlater').textContent=self?'Agora não':'Cancelar';
@@ -1032,7 +1036,7 @@ $('rf').addEventListener('submit',async e=>{
   const role=$('rrole').value==='admin'?'admin':'member';
   try{await put('access',pj+':'+email,pj,{email,nome,wa,role,by:me,ts:Date.now()})}catch(x){return err('Não foi possível salvar: '+(x.message||'erro desconhecido'))}
   shut('rov');addLog(pj,ed?`atualizou o cadastro de ${nome}`:`incluiu ${nome} no projeto`);
-  toast(ed?'Cadastro atualizado':`${nome} foi incluído(a) em ${pname(pj)}. Envie o endereço do quadro: o acesso é com o e-mail ${email}.`);
+  if(ed)toast('Cadastro atualizado');else{const n=waNum(wa),msg=`Olá, ${nome.split(' ')[0]}! Você foi convidado(a) para o projeto ${pname(pj)} no Kanban TXM. Acesse ${location.origin+location.pathname} e entre com o e-mail ${email}: um código de acesso será enviado para ele.`;toast(`Convite registrado para ${email}.`,n?{href:'https://wa.me/'+n+'?text='+encodeURIComponent(msg),label:'Enviar convite no WhatsApp'}:{})}
 });
 $('rw').addEventListener('input',()=>$('rw').setCustomValidity(''));
 $('re').addEventListener('input',()=>$('re').setCustomValidity(''));

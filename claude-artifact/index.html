@@ -270,7 +270,7 @@ main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
     </div>
   </section>
   <section class="view" id="v-equipe" hidden>
-    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Adicionar participante</button></div></div>
+    <div class="vh"><h2>Equipe</h2><div class="nav"><button class="btn ghost" id="myreg">Meu cadastro</button><button class="btn pri" id="gadd" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>Convidar participante</button></div></div>
     <details class="hintd"><summary>Como funciona o acesso</summary><p class="hint">Administradores podem cadastrar participantes direto aqui, para atribuir tarefas e avisar pelo WhatsApp. Para a pessoa também <b>abrir e editar</b> o quadro, compartilhe-o pelo botão <b>Compartilhar</b> do Claude. Quando ela abrir e se cadastrar com o mesmo e-mail, o cadastro e as tarefas dela são unificados. Só o dono pode tornar alguém administrador.</p></details>
     <div class="team" id="team"></div>
   </section>
@@ -728,6 +728,8 @@ $('sform').addEventListener('submit',e=>{
   if(sStep===1){
     const em=$('semail').value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return smsg('Informe um e-mail válido.');
+    const inv=isOwn||Object.values(members).some(m=>(m.email||'').toLowerCase()===em);
+    if(!inv)return smsg('Este e-mail não foi convidado. Peça ao administrador um convite para '+em+'.');
     sMail=em;sendCode();$('sto').textContent=em;$('scode').value='';setStep(2);smsg('Confira a caixa de entrada e o spam. O código vale por 1 hora.',true);return;
   }
   const code=$('scode').value.replace(/\D/g,'');
@@ -953,7 +955,7 @@ $('team').addEventListener('click',async e=>{
 function openReg(mode){
   regMode=typeof mode==='string'?mode:'self';
   const self=regMode==='self',m=self?members[me]||{}:regMode==='new'?{}:members[regMode]||{};
-  $('rt').textContent=self?'Cadastro no quadro':regMode==='new'?'Novo participante':'Editar participante';
+  $('rt').textContent=self?'Cadastro no quadro':regMode==='new'?'Convidar participante':'Editar participante';
   $('rh').textContent=self?'Seus dados aparecem para todos os participantes deste quadro e são usados para avisos sobre as tarefas.':'Os dados aparecem para todos os participantes do quadro e são usados para avisos sobre as tarefas.';
   $('rct').textContent=self?'Concordo em compartilhar esses contatos com a equipe do projeto.':'Confirmo que esta pessoa autorizou o uso desses contatos no projeto.';
   $('rlater').textContent=self?'Agora não':'Cancelar';
@@ -977,7 +979,8 @@ $('rf').addEventListener('submit',async e=>{
     const isNew=regMode==='new',gid=isNew?uid():regMode.slice(2);
     try{await db.doc('guests/'+gid).set(g)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}
     shut('rov');addLog(isNew?`cadastrou ${g.nome} na equipe`:`atualizou o cadastro de ${g.nome}`);
-    toast(isNew?`${g.nome} cadastrado(a). Para dar acesso ao quadro, compartilhe pelo botão Compartilhar.`:'Cadastro atualizado');return;
+    if(!isNew){toast('Cadastro atualizado');return}
+    {const n=waNum(g.wa),msg=`Olá, ${g.nome.split(' ')[0]}! Você foi convidado(a) para o Kanban TXM${project.nome?' ('+project.nome+')':''}. Vou te enviar o link de acesso; entre com o e-mail ${g.email}.`;toast(`Convite registrado para ${g.email}. Para a pessoa abrir o quadro, compartilhe-o também pelo botão Compartilhar.`,n?{href:'https://wa.me/'+n+'?text='+encodeURIComponent(msg),label:'Enviar convite no WhatsApp'}:{})}return;
   }
   const first=!members[me],m={nome:$('rn').value.trim(),email:$('re').value.trim(),wa:$('rw').value.trim(),ts:Date.now()};
   try{await db.doc('members/'+me).set(m)}catch(x){return err('Não foi possível salvar: '+(x?.message||x?.code||'erro desconhecido'))}

@@ -21,7 +21,8 @@ Quadro kanban colaborativo com a identidade visual da TXM Methods. Funciona no n
 | **Participante** | por projeto | ver e editar as tarefas do projeto |
 
 - Cada pessoa só vê os projetos de que participa. O gestor vê todos.
-- O e-mail cadastrado no projeto é a chave de entrada: a pessoa entra com esse e-mail, por um código enviado a ele, e passa a ver o projeto.
+- **Só entra quem foi convidado.** O administrador convida a pessoa pelo e-mail, em Equipe → **Convidar participante**. Na tela de abertura, o quadro só envia o código de acesso para e-mails convidados (do dono, de gestores ou de participantes de algum projeto). Qualquer outro e-mail recebe o aviso de que precisa de convite.
+- Ao convidar, o quadro oferece um botão para mandar o convite pelo WhatsApp, já com o endereço do quadro e o e-mail que a pessoa deve usar.
 - Contatos (e-mail e WhatsApp) só aparecem para quem divide algum projeto com a pessoa.
 - Todas essas regras ficam no banco (Row Level Security), não só na tela.
 - Anexos ficam num bucket **privado**, separados por projeto, e só abrem para quem participa dele.
@@ -54,6 +55,8 @@ Ninguém usa senha: a pessoa digita o e-mail na tela de abertura, recebe um **c�
 3. Recomendado: o envio de e-mails embutido no Supabase tem um limite baixo de mensagens por hora. Para equipes, configure um SMTP próprio em **Authentication → Emails → SMTP Settings**, com o e-mail da TXM, Brevo, Resend ou outro.
 
 Por padrão, cada pessoa pode pedir um código a cada 60 segundos, e o código vence em 1 hora. Quem recebe o código mas não foi cadastrado num projeto entra e vê só um aviso de que ainda não tem acesso.
+
+> Se você já tinha rodado o `schema.sql` antes, rode de novo a versão atual: ele pode ser executado mais de uma vez sem apagar dados.
 
 ### 3. Ligar a página ao projeto
 
